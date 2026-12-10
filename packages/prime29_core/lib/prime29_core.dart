@@ -2,3 +2,4 @@
 library;
 
 export 'src/config/app_config.dart';
+export 'src/money/money.dart';
