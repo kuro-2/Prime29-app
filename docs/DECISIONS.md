@@ -25,3 +25,15 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Goldens:** alchemist CI goldens only (text drawn as blocks), so snapshots are identical on Windows and Linux CI. Each sheet covers light/dark × 100%/200% text. Goldens pump a fixed 3 frames because breathing and spinner animations never settle.
 - **Maps in the design system:** `ZoneMapEditor` takes a `mapBuilder`; Google Maps lives in the merchant app, not in `prime29_ui`.
 - **Widgetbook** (`packages/prime29_ui/widgetbook`, web, workspace member): Widgetbook 3.25 uses the legacy `package:flutter/material.dart`, which is a separate library from `material_ui` in Flutter 3.50, and its default `WidgetsApp` builder asserts. The catalog therefore supplies a material_ui `MaterialApp` as `appBuilder` and a generic `ThemeAddon<ThemeData>` for light/dark. Run it with `flutter run -d chrome` from that folder.
+
+## P2 — Database & auth
+
+- **No client writes to orders, ledger or outbox.** Customers and merchants only read these through RLS. Every state change goes through Edge Functions (service role) or narrow `security definer` functions.
+- **Staff-level actions are functions, not row policies.** A row policy grants every updatable column, so `set_location_busy`, `set_item_sold_out` and `set_modifier_sold_out` check `can_access_location`/`is_member` and touch one field each. Price and settings edits need a manager.
+- **Column grants** stop clients editing server-owned columns: `restaurants.commission_bps` / `stripe_account_id`, `locations.rating_*`, rating stars (merchants may only write `reply`), and `restaurant_members.pin_hash` (not even selectable).
+- **Code promotions are not readable** by customers. Only auto-applied, code-less offers are public, and codes are validated server-side in `quote_order` (P4).
+- **Ledger is append-only** via a trigger that rejects UPDATE/DELETE for every role. `loyalty_balances` is a `security_invoker` view.
+- **Local stack ports** are moved to 5542x because another project's Supabase stack on this machine uses the defaults.
+- **Seed users** (`*@prime29.test`, password in `supabase/seed.sql`) exist only for local/dev testing. Item photos are storage paths in `restaurant-media`; real photography is still to be uploaded.
+- **Hosted seeding** is not run automatically (SETUP rule: ask first). Migrations are pushed with `supabase db push`.
+- **Local stack workaround:** Supabase CLI 3.6 pins `postgrest:v17.1`, which no registry has yet. Locally, `postgrest/postgrest:v16.8` is tagged under that name. Tests run with `supabase start -x postgrest,studio,logflare,vector,imgproxy,supavisor,edge-runtime,postgres-meta --ignore-health-check`, then `supabase test db`. `[inbucket]` in config.toml was renamed `[local_smtp]` for CLI 3.x.
