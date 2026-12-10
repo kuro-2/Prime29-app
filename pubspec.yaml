@@ -11,5 +11,6 @@ workspace:
   - packages/prime29_core
   - packages/prime29_data
   - packages/prime29_ui
+  - packages/prime29_ui/widgetbook
 dev_dependencies:
   very_good_analysis: ^11.1.0
