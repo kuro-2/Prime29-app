@@ -41,6 +41,14 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   refundedCents: (json['refunded_cents'] as num?)?.toInt() ?? 0,
   pointsEarned: (json['points_earned'] as num?)?.toInt() ?? 0,
   deliveryTrackingUrl: json['delivery_tracking_url'] as String?,
+  cancelReason: json['cancel_reason'] as String?,
+  arrivedAt: json['arrived_at'] == null
+      ? null
+      : DateTime.parse(json['arrived_at'] as String),
+  paymentStatus: json['payment_status'] as String?,
+  addressSnapshot: json['address_snapshot'] as Map<String, dynamic>?,
+  curbsideDetails: json['curbside_details'] as Map<String, dynamic>?,
+  driverSnapshot: json['driver_snapshot'] as Map<String, dynamic>?,
   orderItems:
       (json['order_items'] as List<dynamic>?)
           ?.map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
@@ -73,6 +81,12 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'refunded_cents': instance.refundedCents,
   'points_earned': instance.pointsEarned,
   'delivery_tracking_url': ?instance.deliveryTrackingUrl,
+  'cancel_reason': ?instance.cancelReason,
+  'arrived_at': ?instance.arrivedAt?.toIso8601String(),
+  'payment_status': ?instance.paymentStatus,
+  'address_snapshot': ?instance.addressSnapshot,
+  'curbside_details': ?instance.curbsideDetails,
+  'driver_snapshot': ?instance.driverSnapshot,
   'order_items': instance.orderItems.map((e) => e.toJson()).toList(),
 };
 
@@ -131,6 +145,8 @@ _OrderItemModifier _$OrderItemModifierFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       priceCents: (json['price_cents'] as num?)?.toInt() ?? 0,
       placement: json['placement'] as String?,
+      modifierId: json['modifier_id'] as String?,
+      groupId: json['group_id'] as String?,
     );
 
 Map<String, dynamic> _$OrderItemModifierToJson(_OrderItemModifier instance) =>
@@ -139,6 +155,8 @@ Map<String, dynamic> _$OrderItemModifierToJson(_OrderItemModifier instance) =>
       'name': instance.name,
       'price_cents': instance.priceCents,
       'placement': ?instance.placement,
+      'modifier_id': ?instance.modifierId,
+      'group_id': ?instance.groupId,
     };
 
 _OrderEvent _$OrderEventFromJson(Map<String, dynamic> json) => _OrderEvent(

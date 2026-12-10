@@ -13,6 +13,7 @@ List<RouteBase> get $appRoutes => [
   $cartRoute,
   $checkoutRoute,
   $orderRoute,
+  $receiptRoute,
   $signInRoute,
   $accountRoute,
 ];
@@ -314,6 +315,36 @@ bool _$boolConverter(String value) {
     default:
       throw UnsupportedError('Cannot convert "$value" into a bool.');
   }
+}
+
+RouteBase get $receiptRoute => GoRouteData.$route(
+  path: '/receipt/:id',
+  hasOverriddenOnExit: false,
+  factory: $ReceiptRoute._fromState,
+);
+
+mixin $ReceiptRoute on GoRouteData {
+  static ReceiptRoute _fromState(GoRouterState state) =>
+      ReceiptRoute(id: state.pathParameters['id']!);
+
+  ReceiptRoute get _self => this as ReceiptRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/receipt/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $signInRoute => GoRouteData.$route(

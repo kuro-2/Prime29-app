@@ -8,6 +8,7 @@ import 'package:customer/features/location/application/fulfillment_controller.da
 import 'package:customer/features/location/presentation/welcome_screen.dart';
 import 'package:customer/features/orders/presentation/order_screen.dart';
 import 'package:customer/features/orders/presentation/orders_screen.dart';
+import 'package:customer/features/orders/presentation/receipt_screen.dart';
 import 'package:customer/features/restaurant/presentation/restaurant_screen.dart';
 import 'package:customer/features/rewards/presentation/rewards_screen.dart';
 import 'package:customer/features/search/presentation/search_screen.dart';
@@ -155,6 +156,18 @@ class OrderRoute extends GoRouteData with $OrderRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       OrderScreen(orderId: id, justPlaced: placed);
+}
+
+/// A paper-style receipt for an order.
+@TypedGoRoute<ReceiptRoute>(path: '/receipt/:id')
+class ReceiptRoute extends GoRouteData with $ReceiptRoute {
+  const new({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ReceiptScreen(orderId: id);
 }
 
 /// Sign in; returns `true` to the caller on success.

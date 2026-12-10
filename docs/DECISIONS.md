@@ -57,3 +57,18 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Receipt email** is queued in `notifications_outbox` (`template = 'receipt'`) by `mark_order_paid`; the sender runs in P5.
 - **Pay at store** is not offered in v1 checkout.
 - **Android** uses `FlutterFragmentActivity` and MaterialComponents themes, as `flutter_stripe` requires.
+
+## P5 — Order lifecycle & tracking
+
+- **State machine lives in SQL** (`transition_order`, `order_transition_allowed`) so every caller (merchant/customer functions, auto-cancel, refunds) gets the same rules and side effects in one transaction: `order_events` row, loyalty confirm/void/capture/release, a queued refund for cancelled paid orders, and a customer push.
+- **Who can do what:** staff accept/reject/advance orders; cancelling after acceptance and partial refunds need a manager (checked in `merchant_order_action` via `member_role_for`). Guests can cancel only while the order is `placed`.
+- **Refunds are a queue** (`refunds.status = pending`). They're processed immediately after a reject/cancel and retried by `order_jobs` (up to 8 attempts). Stripe refunds reverse the transfer and application fee. Simulated dev payments refund instantly.
+- **Auto-cancel** runs every minute in pg_cron (pure SQL). The clock starts at the `placed` event; scheduled orders get the window from `scheduled_for − prep`.
+- **Notifications outbox:** `order_jobs` claims messages with a 2-minute lease (`claim_outbox`, `skip locked`) and sends push (FCM HTTP v1), email (Resend) and SMS (Twilio, only with `profiles.sms_transactional` opt-in). Unconfigured channels are marked `skipped` instead of failing. Merchant pushes are time-sensitive with a custom sound.
+- **Scheduling `order_jobs`:** pg_cron + pg_net call the function every minute, but only once two Vault secrets exist. Set them once per project:
+  `select vault.create_secret('https://<ref>.supabase.co', 'project_url'); select vault.create_secret('<random>', 'cron_secret');` and `supabase secrets set CRON_SECRET=<same random>`.
+- **Push permission** is requested right after the first order is placed (not at launch). Firebase is configured from dart-defines (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`), so no `google-services.json` is committed. Without them push is a no-op.
+- **Tracker** = initial fetch + Realtime stream of the `orders` row (RLS applies), keyed only by the order id in the route, so it survives restarts and opens from a push tap. A 30-second ticker keeps "in N min" fresh.
+- **Map area:** without a Maps key the tracker shows the store/destination card with Directions (Apple Maps on iOS, Google Maps elsewhere) and the courier's live tracking link when a delivery provider gives one.
+- **Reorder** re-adds lines from the order snapshot (which now stores modifier and group ids). Prices are re-quoted at checkout.
+- **Ratings and support tickets** are inserted directly under RLS (the policies were tested in P2). The location rating aggregate updates by trigger.

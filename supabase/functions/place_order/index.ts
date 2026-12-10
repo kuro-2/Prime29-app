@@ -142,6 +142,8 @@ Deno.serve(handler(async (req) => {
           line_total_cents: l.lineTotalCents,
           notes: l.notes,
           modifiers: l.modifiers.map((m) => ({
+            modifier_id: m.modifierId,
+            group_id: m.groupId,
             group: m.group,
             name: m.name,
             price_cents: m.priceCents,

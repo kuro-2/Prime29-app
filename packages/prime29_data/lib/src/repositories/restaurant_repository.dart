@@ -58,10 +58,13 @@ class RestaurantRepository {
 }
 
 /// Pure reshaping of PostgREST rows into [Menu]s (unit-tested).
+///
+/// With [includeAll] (merchant editor) hidden and inactive entries stay.
 List<Menu> menusFromRows(
   List<Map<String, dynamic>> menuRows,
-  List<Map<String, dynamic>> overrideRows,
-) {
+  List<Map<String, dynamic>> overrideRows, {
+  bool includeAll = false,
+}) {
   final overrides = {for (final o in overrideRows) o['item_id'] as String: o};
 
   MenuItem item(Map<String, dynamic> raw) {
@@ -82,7 +85,7 @@ List<Menu> menusFromRows(
                               as List?) ??
                           const [])
                       .cast<Map<String, dynamic>>()
-                      .where((m) => m['active'] != false),
+                      .where((m) => includeAll || m['active'] != false),
                 ]..sort(
                   (a, b) =>
                       (a['position'] as int).compareTo(b['position'] as int),
@@ -129,7 +132,7 @@ List<Menu> menusFromRows(
                       .cast<Map<String, dynamic>>(),
                 ]..sort(byPosition))
                   item(i),
-              ].where((i) => i.active && !i.hidden).toList(),
+              ].where((i) => includeAll || (i.active && !i.hidden)).toList(),
             ),
         ],
       ),

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Order {
 
- String get id; String get shortCode; String get restaurantId; String get locationId; FulfillmentMode get mode; OrderStatus get status; DateTime get createdAt; DateTime? get scheduledFor; DateTime? get promisedAt; DateTime? get acceptedAt; DateTime? get readyAt; DateTime? get completedAt; String? get instructions; int get subtotalCents; int get discountCents; int get deliveryFeeCents; int get serviceFeeCents; int get otherFeesCents; int get taxCents; int get tipCents; int get totalCents; int get refundedCents; int get pointsEarned; String? get deliveryTrackingUrl; List<OrderItem> get orderItems;
+ String get id; String get shortCode; String get restaurantId; String get locationId; FulfillmentMode get mode; OrderStatus get status; DateTime get createdAt; DateTime? get scheduledFor; DateTime? get promisedAt; DateTime? get acceptedAt; DateTime? get readyAt; DateTime? get completedAt; String? get instructions; int get subtotalCents; int get discountCents; int get deliveryFeeCents; int get serviceFeeCents; int get otherFeesCents; int get taxCents; int get tipCents; int get totalCents; int get refundedCents; int get pointsEarned; String? get deliveryTrackingUrl; String? get cancelReason; DateTime? get arrivedAt; String? get paymentStatus; Map<String, dynamic>? get addressSnapshot; Map<String, dynamic>? get curbsideDetails; Map<String, dynamic>? get driverSnapshot; List<OrderItem> get orderItems;
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $OrderCopyWith<Order> get copyWith => _$OrderCopyWithImpl<Order>(this as Order, 
 @override
 bool operator ==(Object other) {
   final _this = this as Order;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.shortCode, _this.shortCode) || other.shortCode == _this.shortCode)&&(identical(other.restaurantId, _this.restaurantId) || other.restaurantId == _this.restaurantId)&&(identical(other.locationId, _this.locationId) || other.locationId == _this.locationId)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.scheduledFor, _this.scheduledFor) || other.scheduledFor == _this.scheduledFor)&&(identical(other.promisedAt, _this.promisedAt) || other.promisedAt == _this.promisedAt)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.readyAt, _this.readyAt) || other.readyAt == _this.readyAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.instructions, _this.instructions) || other.instructions == _this.instructions)&&(identical(other.subtotalCents, _this.subtotalCents) || other.subtotalCents == _this.subtotalCents)&&(identical(other.discountCents, _this.discountCents) || other.discountCents == _this.discountCents)&&(identical(other.deliveryFeeCents, _this.deliveryFeeCents) || other.deliveryFeeCents == _this.deliveryFeeCents)&&(identical(other.serviceFeeCents, _this.serviceFeeCents) || other.serviceFeeCents == _this.serviceFeeCents)&&(identical(other.otherFeesCents, _this.otherFeesCents) || other.otherFeesCents == _this.otherFeesCents)&&(identical(other.taxCents, _this.taxCents) || other.taxCents == _this.taxCents)&&(identical(other.tipCents, _this.tipCents) || other.tipCents == _this.tipCents)&&(identical(other.totalCents, _this.totalCents) || other.totalCents == _this.totalCents)&&(identical(other.refundedCents, _this.refundedCents) || other.refundedCents == _this.refundedCents)&&(identical(other.pointsEarned, _this.pointsEarned) || other.pointsEarned == _this.pointsEarned)&&(identical(other.deliveryTrackingUrl, _this.deliveryTrackingUrl) || other.deliveryTrackingUrl == _this.deliveryTrackingUrl)&&const DeepCollectionEquality().equals(other.orderItems, _this.orderItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.shortCode, _this.shortCode) || other.shortCode == _this.shortCode)&&(identical(other.restaurantId, _this.restaurantId) || other.restaurantId == _this.restaurantId)&&(identical(other.locationId, _this.locationId) || other.locationId == _this.locationId)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.scheduledFor, _this.scheduledFor) || other.scheduledFor == _this.scheduledFor)&&(identical(other.promisedAt, _this.promisedAt) || other.promisedAt == _this.promisedAt)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.readyAt, _this.readyAt) || other.readyAt == _this.readyAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.instructions, _this.instructions) || other.instructions == _this.instructions)&&(identical(other.subtotalCents, _this.subtotalCents) || other.subtotalCents == _this.subtotalCents)&&(identical(other.discountCents, _this.discountCents) || other.discountCents == _this.discountCents)&&(identical(other.deliveryFeeCents, _this.deliveryFeeCents) || other.deliveryFeeCents == _this.deliveryFeeCents)&&(identical(other.serviceFeeCents, _this.serviceFeeCents) || other.serviceFeeCents == _this.serviceFeeCents)&&(identical(other.otherFeesCents, _this.otherFeesCents) || other.otherFeesCents == _this.otherFeesCents)&&(identical(other.taxCents, _this.taxCents) || other.taxCents == _this.taxCents)&&(identical(other.tipCents, _this.tipCents) || other.tipCents == _this.tipCents)&&(identical(other.totalCents, _this.totalCents) || other.totalCents == _this.totalCents)&&(identical(other.refundedCents, _this.refundedCents) || other.refundedCents == _this.refundedCents)&&(identical(other.pointsEarned, _this.pointsEarned) || other.pointsEarned == _this.pointsEarned)&&(identical(other.deliveryTrackingUrl, _this.deliveryTrackingUrl) || other.deliveryTrackingUrl == _this.deliveryTrackingUrl)&&(identical(other.cancelReason, _this.cancelReason) || other.cancelReason == _this.cancelReason)&&(identical(other.arrivedAt, _this.arrivedAt) || other.arrivedAt == _this.arrivedAt)&&(identical(other.paymentStatus, _this.paymentStatus) || other.paymentStatus == _this.paymentStatus)&&const DeepCollectionEquality().equals(other.addressSnapshot, _this.addressSnapshot)&&const DeepCollectionEquality().equals(other.curbsideDetails, _this.curbsideDetails)&&const DeepCollectionEquality().equals(other.driverSnapshot, _this.driverSnapshot)&&const DeepCollectionEquality().equals(other.orderItems, _this.orderItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Order;
-  return Object.hashAll([runtimeType,_this.id,_this.shortCode,_this.restaurantId,_this.locationId,_this.mode,_this.status,_this.createdAt,_this.scheduledFor,_this.promisedAt,_this.acceptedAt,_this.readyAt,_this.completedAt,_this.instructions,_this.subtotalCents,_this.discountCents,_this.deliveryFeeCents,_this.serviceFeeCents,_this.otherFeesCents,_this.taxCents,_this.tipCents,_this.totalCents,_this.refundedCents,_this.pointsEarned,_this.deliveryTrackingUrl,const DeepCollectionEquality().hash(_this.orderItems)]);
+  return Object.hashAll([runtimeType,_this.id,_this.shortCode,_this.restaurantId,_this.locationId,_this.mode,_this.status,_this.createdAt,_this.scheduledFor,_this.promisedAt,_this.acceptedAt,_this.readyAt,_this.completedAt,_this.instructions,_this.subtotalCents,_this.discountCents,_this.deliveryFeeCents,_this.serviceFeeCents,_this.otherFeesCents,_this.taxCents,_this.tipCents,_this.totalCents,_this.refundedCents,_this.pointsEarned,_this.deliveryTrackingUrl,_this.cancelReason,_this.arrivedAt,_this.paymentStatus,const DeepCollectionEquality().hash(_this.addressSnapshot),const DeepCollectionEquality().hash(_this.curbsideDetails),const DeepCollectionEquality().hash(_this.driverSnapshot),const DeepCollectionEquality().hash(_this.orderItems)]);
 }
 
 @override
 String toString() {
   final _this = this as Order;
-  return 'Order(id: ${_this.id}, shortCode: ${_this.shortCode}, restaurantId: ${_this.restaurantId}, locationId: ${_this.locationId}, mode: ${_this.mode}, status: ${_this.status}, createdAt: ${_this.createdAt}, scheduledFor: ${_this.scheduledFor}, promisedAt: ${_this.promisedAt}, acceptedAt: ${_this.acceptedAt}, readyAt: ${_this.readyAt}, completedAt: ${_this.completedAt}, instructions: ${_this.instructions}, subtotalCents: ${_this.subtotalCents}, discountCents: ${_this.discountCents}, deliveryFeeCents: ${_this.deliveryFeeCents}, serviceFeeCents: ${_this.serviceFeeCents}, otherFeesCents: ${_this.otherFeesCents}, taxCents: ${_this.taxCents}, tipCents: ${_this.tipCents}, totalCents: ${_this.totalCents}, refundedCents: ${_this.refundedCents}, pointsEarned: ${_this.pointsEarned}, deliveryTrackingUrl: ${_this.deliveryTrackingUrl}, orderItems: ${_this.orderItems})';
+  return 'Order(id: ${_this.id}, shortCode: ${_this.shortCode}, restaurantId: ${_this.restaurantId}, locationId: ${_this.locationId}, mode: ${_this.mode}, status: ${_this.status}, createdAt: ${_this.createdAt}, scheduledFor: ${_this.scheduledFor}, promisedAt: ${_this.promisedAt}, acceptedAt: ${_this.acceptedAt}, readyAt: ${_this.readyAt}, completedAt: ${_this.completedAt}, instructions: ${_this.instructions}, subtotalCents: ${_this.subtotalCents}, discountCents: ${_this.discountCents}, deliveryFeeCents: ${_this.deliveryFeeCents}, serviceFeeCents: ${_this.serviceFeeCents}, otherFeesCents: ${_this.otherFeesCents}, taxCents: ${_this.taxCents}, tipCents: ${_this.tipCents}, totalCents: ${_this.totalCents}, refundedCents: ${_this.refundedCents}, pointsEarned: ${_this.pointsEarned}, deliveryTrackingUrl: ${_this.deliveryTrackingUrl}, cancelReason: ${_this.cancelReason}, arrivedAt: ${_this.arrivedAt}, paymentStatus: ${_this.paymentStatus}, addressSnapshot: ${_this.addressSnapshot}, curbsideDetails: ${_this.curbsideDetails}, driverSnapshot: ${_this.driverSnapshot}, orderItems: ${_this.orderItems})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $OrderCopyWith<$Res>  {
   factory $OrderCopyWith(Order value, $Res Function(Order) _then) = _$OrderCopyWithImpl;
 @useResult
 $Res call({
- String id, String shortCode, String restaurantId, String locationId, FulfillmentMode mode, OrderStatus status, DateTime createdAt, DateTime? scheduledFor, DateTime? promisedAt, DateTime? acceptedAt, DateTime? readyAt, DateTime? completedAt, String? instructions, int subtotalCents, int discountCents, int deliveryFeeCents, int serviceFeeCents, int otherFeesCents, int taxCents, int tipCents, int totalCents, int refundedCents, int pointsEarned, String? deliveryTrackingUrl, List<OrderItem> orderItems
+ String id, String shortCode, String restaurantId, String locationId, FulfillmentMode mode, OrderStatus status, DateTime createdAt, DateTime? scheduledFor, DateTime? promisedAt, DateTime? acceptedAt, DateTime? readyAt, DateTime? completedAt, String? instructions, int subtotalCents, int discountCents, int deliveryFeeCents, int serviceFeeCents, int otherFeesCents, int taxCents, int tipCents, int totalCents, int refundedCents, int pointsEarned, String? deliveryTrackingUrl, String? cancelReason, DateTime? arrivedAt, String? paymentStatus, Map<String, dynamic>? addressSnapshot, Map<String, dynamic>? curbsideDetails, Map<String, dynamic>? driverSnapshot, List<OrderItem> orderItems
 });
 
 
@@ -71,7 +71,7 @@ class _$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? shortCode = null,Object? restaurantId = null,Object? locationId = null,Object? mode = null,Object? status = null,Object? createdAt = null,Object? scheduledFor = freezed,Object? promisedAt = freezed,Object? acceptedAt = freezed,Object? readyAt = freezed,Object? completedAt = freezed,Object? instructions = freezed,Object? subtotalCents = null,Object? discountCents = null,Object? deliveryFeeCents = null,Object? serviceFeeCents = null,Object? otherFeesCents = null,Object? taxCents = null,Object? tipCents = null,Object? totalCents = null,Object? refundedCents = null,Object? pointsEarned = null,Object? deliveryTrackingUrl = freezed,Object? orderItems = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? shortCode = null,Object? restaurantId = null,Object? locationId = null,Object? mode = null,Object? status = null,Object? createdAt = null,Object? scheduledFor = freezed,Object? promisedAt = freezed,Object? acceptedAt = freezed,Object? readyAt = freezed,Object? completedAt = freezed,Object? instructions = freezed,Object? subtotalCents = null,Object? discountCents = null,Object? deliveryFeeCents = null,Object? serviceFeeCents = null,Object? otherFeesCents = null,Object? taxCents = null,Object? tipCents = null,Object? totalCents = null,Object? refundedCents = null,Object? pointsEarned = null,Object? deliveryTrackingUrl = freezed,Object? cancelReason = freezed,Object? arrivedAt = freezed,Object? paymentStatus = freezed,Object? addressSnapshot = freezed,Object? curbsideDetails = freezed,Object? driverSnapshot = freezed,Object? orderItems = null,}) {
   return _then(Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,shortCode: null == shortCode ? _self.shortCode : shortCode // ignore: cast_nullable_to_non_nullable
@@ -97,7 +97,13 @@ as int,totalCents: null == totalCents ? _self.totalCents : totalCents // ignore:
 as int,refundedCents: null == refundedCents ? _self.refundedCents : refundedCents // ignore: cast_nullable_to_non_nullable
 as int,pointsEarned: null == pointsEarned ? _self.pointsEarned : pointsEarned // ignore: cast_nullable_to_non_nullable
 as int,deliveryTrackingUrl: freezed == deliveryTrackingUrl ? _self.deliveryTrackingUrl : deliveryTrackingUrl // ignore: cast_nullable_to_non_nullable
-as String?,orderItems: null == orderItems ? _self.orderItems : orderItems // ignore: cast_nullable_to_non_nullable
+as String?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
+as String?,arrivedAt: freezed == arrivedAt ? _self.arrivedAt : arrivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,paymentStatus: freezed == paymentStatus ? _self.paymentStatus : paymentStatus // ignore: cast_nullable_to_non_nullable
+as String?,addressSnapshot: freezed == addressSnapshot ? _self.addressSnapshot : addressSnapshot // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,curbsideDetails: freezed == curbsideDetails ? _self.curbsideDetails : curbsideDetails // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,driverSnapshot: freezed == driverSnapshot ? _self.driverSnapshot : driverSnapshot // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,orderItems: null == orderItems ? _self.orderItems : orderItems // ignore: cast_nullable_to_non_nullable
 as List<OrderItem>,
   ));
 }
@@ -183,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  List<OrderItem> orderItems)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  String? cancelReason,  DateTime? arrivedAt,  String? paymentStatus,  Map<String, dynamic>? addressSnapshot,  Map<String, dynamic>? curbsideDetails,  Map<String, dynamic>? driverSnapshot,  List<OrderItem> orderItems)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.orderItems);case _:
+return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.cancelReason,_that.arrivedAt,_that.paymentStatus,_that.addressSnapshot,_that.curbsideDetails,_that.driverSnapshot,_that.orderItems);case _:
   return orElse();
 
 }
@@ -204,10 +210,10 @@ return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  List<OrderItem> orderItems)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  String? cancelReason,  DateTime? arrivedAt,  String? paymentStatus,  Map<String, dynamic>? addressSnapshot,  Map<String, dynamic>? curbsideDetails,  Map<String, dynamic>? driverSnapshot,  List<OrderItem> orderItems)  $default,) {final _that = this;
 switch (_that) {
 case _Order():
-return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.orderItems);case _:
+return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.cancelReason,_that.arrivedAt,_that.paymentStatus,_that.addressSnapshot,_that.curbsideDetails,_that.driverSnapshot,_that.orderItems);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -224,10 +230,10 @@ return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  List<OrderItem> orderItems)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String shortCode,  String restaurantId,  String locationId,  FulfillmentMode mode,  OrderStatus status,  DateTime createdAt,  DateTime? scheduledFor,  DateTime? promisedAt,  DateTime? acceptedAt,  DateTime? readyAt,  DateTime? completedAt,  String? instructions,  int subtotalCents,  int discountCents,  int deliveryFeeCents,  int serviceFeeCents,  int otherFeesCents,  int taxCents,  int tipCents,  int totalCents,  int refundedCents,  int pointsEarned,  String? deliveryTrackingUrl,  String? cancelReason,  DateTime? arrivedAt,  String? paymentStatus,  Map<String, dynamic>? addressSnapshot,  Map<String, dynamic>? curbsideDetails,  Map<String, dynamic>? driverSnapshot,  List<OrderItem> orderItems)?  $default,) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.orderItems);case _:
+return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_that.mode,_that.status,_that.createdAt,_that.scheduledFor,_that.promisedAt,_that.acceptedAt,_that.readyAt,_that.completedAt,_that.instructions,_that.subtotalCents,_that.discountCents,_that.deliveryFeeCents,_that.serviceFeeCents,_that.otherFeesCents,_that.taxCents,_that.tipCents,_that.totalCents,_that.refundedCents,_that.pointsEarned,_that.deliveryTrackingUrl,_that.cancelReason,_that.arrivedAt,_that.paymentStatus,_that.addressSnapshot,_that.curbsideDetails,_that.driverSnapshot,_that.orderItems);case _:
   return null;
 
 }
@@ -239,7 +245,7 @@ return $default(_that.id,_that.shortCode,_that.restaurantId,_that.locationId,_th
 @JsonSerializable()
 
 class _Order implements Order {
-  const _Order({required this.id, required this.shortCode, required this.restaurantId, required this.locationId, required this.mode, required this.status, required this.createdAt, this.scheduledFor, this.promisedAt, this.acceptedAt, this.readyAt, this.completedAt, this.instructions, this.subtotalCents = 0, this.discountCents = 0, this.deliveryFeeCents = 0, this.serviceFeeCents = 0, this.otherFeesCents = 0, this.taxCents = 0, this.tipCents = 0, this.totalCents = 0, this.refundedCents = 0, this.pointsEarned = 0, this.deliveryTrackingUrl,  List<OrderItem> orderItems = const <OrderItem>[]}): _orderItems = orderItems;
+  const _Order({required this.id, required this.shortCode, required this.restaurantId, required this.locationId, required this.mode, required this.status, required this.createdAt, this.scheduledFor, this.promisedAt, this.acceptedAt, this.readyAt, this.completedAt, this.instructions, this.subtotalCents = 0, this.discountCents = 0, this.deliveryFeeCents = 0, this.serviceFeeCents = 0, this.otherFeesCents = 0, this.taxCents = 0, this.tipCents = 0, this.totalCents = 0, this.refundedCents = 0, this.pointsEarned = 0, this.deliveryTrackingUrl, this.cancelReason, this.arrivedAt, this.paymentStatus,  Map<String, dynamic>? addressSnapshot,  Map<String, dynamic>? curbsideDetails,  Map<String, dynamic>? driverSnapshot,  List<OrderItem> orderItems = const <OrderItem>[]}): _addressSnapshot = addressSnapshot,_curbsideDetails = curbsideDetails,_driverSnapshot = driverSnapshot,_orderItems = orderItems;
   factory _Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
 
 @override final  String id;
@@ -266,6 +272,36 @@ class _Order implements Order {
 @override@JsonKey() final  int refundedCents;
 @override@JsonKey() final  int pointsEarned;
 @override final  String? deliveryTrackingUrl;
+@override final  String? cancelReason;
+@override final  DateTime? arrivedAt;
+@override final  String? paymentStatus;
+ final  Map<String, dynamic>? _addressSnapshot;
+@override Map<String, dynamic>? get addressSnapshot {
+  final value = _addressSnapshot;
+  if (value == null) return null;
+  if (_addressSnapshot is EqualUnmodifiableMapView) return _addressSnapshot;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+ final  Map<String, dynamic>? _curbsideDetails;
+@override Map<String, dynamic>? get curbsideDetails {
+  final value = _curbsideDetails;
+  if (value == null) return null;
+  if (_curbsideDetails is EqualUnmodifiableMapView) return _curbsideDetails;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+ final  Map<String, dynamic>? _driverSnapshot;
+@override Map<String, dynamic>? get driverSnapshot {
+  final value = _driverSnapshot;
+  if (value == null) return null;
+  if (_driverSnapshot is EqualUnmodifiableMapView) return _driverSnapshot;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
  final  List<OrderItem> _orderItems;
 @override@JsonKey() List<OrderItem> get orderItems {
   if (_orderItems is EqualUnmodifiableListView) return _orderItems;
@@ -287,18 +323,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.shortCode, shortCode) || other.shortCode == shortCode)&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&(identical(other.locationId, locationId) || other.locationId == locationId)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.scheduledFor, scheduledFor) || other.scheduledFor == scheduledFor)&&(identical(other.promisedAt, promisedAt) || other.promisedAt == promisedAt)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.readyAt, readyAt) || other.readyAt == readyAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.subtotalCents, subtotalCents) || other.subtotalCents == subtotalCents)&&(identical(other.discountCents, discountCents) || other.discountCents == discountCents)&&(identical(other.deliveryFeeCents, deliveryFeeCents) || other.deliveryFeeCents == deliveryFeeCents)&&(identical(other.serviceFeeCents, serviceFeeCents) || other.serviceFeeCents == serviceFeeCents)&&(identical(other.otherFeesCents, otherFeesCents) || other.otherFeesCents == otherFeesCents)&&(identical(other.taxCents, taxCents) || other.taxCents == taxCents)&&(identical(other.tipCents, tipCents) || other.tipCents == tipCents)&&(identical(other.totalCents, totalCents) || other.totalCents == totalCents)&&(identical(other.refundedCents, refundedCents) || other.refundedCents == refundedCents)&&(identical(other.pointsEarned, pointsEarned) || other.pointsEarned == pointsEarned)&&(identical(other.deliveryTrackingUrl, deliveryTrackingUrl) || other.deliveryTrackingUrl == deliveryTrackingUrl)&&const DeepCollectionEquality().equals(other.orderItems, _orderItems));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.shortCode, shortCode) || other.shortCode == shortCode)&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&(identical(other.locationId, locationId) || other.locationId == locationId)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.scheduledFor, scheduledFor) || other.scheduledFor == scheduledFor)&&(identical(other.promisedAt, promisedAt) || other.promisedAt == promisedAt)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.readyAt, readyAt) || other.readyAt == readyAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.subtotalCents, subtotalCents) || other.subtotalCents == subtotalCents)&&(identical(other.discountCents, discountCents) || other.discountCents == discountCents)&&(identical(other.deliveryFeeCents, deliveryFeeCents) || other.deliveryFeeCents == deliveryFeeCents)&&(identical(other.serviceFeeCents, serviceFeeCents) || other.serviceFeeCents == serviceFeeCents)&&(identical(other.otherFeesCents, otherFeesCents) || other.otherFeesCents == otherFeesCents)&&(identical(other.taxCents, taxCents) || other.taxCents == taxCents)&&(identical(other.tipCents, tipCents) || other.tipCents == tipCents)&&(identical(other.totalCents, totalCents) || other.totalCents == totalCents)&&(identical(other.refundedCents, refundedCents) || other.refundedCents == refundedCents)&&(identical(other.pointsEarned, pointsEarned) || other.pointsEarned == pointsEarned)&&(identical(other.deliveryTrackingUrl, deliveryTrackingUrl) || other.deliveryTrackingUrl == deliveryTrackingUrl)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.arrivedAt, arrivedAt) || other.arrivedAt == arrivedAt)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&const DeepCollectionEquality().equals(other.addressSnapshot, _addressSnapshot)&&const DeepCollectionEquality().equals(other.curbsideDetails, _curbsideDetails)&&const DeepCollectionEquality().equals(other.driverSnapshot, _driverSnapshot)&&const DeepCollectionEquality().equals(other.orderItems, _orderItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,shortCode,restaurantId,locationId,mode,status,createdAt,scheduledFor,promisedAt,acceptedAt,readyAt,completedAt,instructions,subtotalCents,discountCents,deliveryFeeCents,serviceFeeCents,otherFeesCents,taxCents,tipCents,totalCents,refundedCents,pointsEarned,deliveryTrackingUrl,const DeepCollectionEquality().hash(_orderItems)]);
+    return Object.hashAll([runtimeType,id,shortCode,restaurantId,locationId,mode,status,createdAt,scheduledFor,promisedAt,acceptedAt,readyAt,completedAt,instructions,subtotalCents,discountCents,deliveryFeeCents,serviceFeeCents,otherFeesCents,taxCents,tipCents,totalCents,refundedCents,pointsEarned,deliveryTrackingUrl,cancelReason,arrivedAt,paymentStatus,const DeepCollectionEquality().hash(_addressSnapshot),const DeepCollectionEquality().hash(_curbsideDetails),const DeepCollectionEquality().hash(_driverSnapshot),const DeepCollectionEquality().hash(_orderItems)]);
 }
 
 @override
 String toString() {
-    return 'Order(id: $id, shortCode: $shortCode, restaurantId: $restaurantId, locationId: $locationId, mode: $mode, status: $status, createdAt: $createdAt, scheduledFor: $scheduledFor, promisedAt: $promisedAt, acceptedAt: $acceptedAt, readyAt: $readyAt, completedAt: $completedAt, instructions: $instructions, subtotalCents: $subtotalCents, discountCents: $discountCents, deliveryFeeCents: $deliveryFeeCents, serviceFeeCents: $serviceFeeCents, otherFeesCents: $otherFeesCents, taxCents: $taxCents, tipCents: $tipCents, totalCents: $totalCents, refundedCents: $refundedCents, pointsEarned: $pointsEarned, deliveryTrackingUrl: $deliveryTrackingUrl, orderItems: $orderItems)';
+    return 'Order(id: $id, shortCode: $shortCode, restaurantId: $restaurantId, locationId: $locationId, mode: $mode, status: $status, createdAt: $createdAt, scheduledFor: $scheduledFor, promisedAt: $promisedAt, acceptedAt: $acceptedAt, readyAt: $readyAt, completedAt: $completedAt, instructions: $instructions, subtotalCents: $subtotalCents, discountCents: $discountCents, deliveryFeeCents: $deliveryFeeCents, serviceFeeCents: $serviceFeeCents, otherFeesCents: $otherFeesCents, taxCents: $taxCents, tipCents: $tipCents, totalCents: $totalCents, refundedCents: $refundedCents, pointsEarned: $pointsEarned, deliveryTrackingUrl: $deliveryTrackingUrl, cancelReason: $cancelReason, arrivedAt: $arrivedAt, paymentStatus: $paymentStatus, addressSnapshot: $addressSnapshot, curbsideDetails: $curbsideDetails, driverSnapshot: $driverSnapshot, orderItems: $orderItems)';
 }
 
 
@@ -309,7 +345,7 @@ abstract mixin class _$OrderCopyWith<$Res> implements $OrderCopyWith<$Res> {
   factory _$OrderCopyWith(_Order value, $Res Function(_Order) _then) = __$OrderCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String shortCode, String restaurantId, String locationId, FulfillmentMode mode, OrderStatus status, DateTime createdAt, DateTime? scheduledFor, DateTime? promisedAt, DateTime? acceptedAt, DateTime? readyAt, DateTime? completedAt, String? instructions, int subtotalCents, int discountCents, int deliveryFeeCents, int serviceFeeCents, int otherFeesCents, int taxCents, int tipCents, int totalCents, int refundedCents, int pointsEarned, String? deliveryTrackingUrl, List<OrderItem> orderItems
+ String id, String shortCode, String restaurantId, String locationId, FulfillmentMode mode, OrderStatus status, DateTime createdAt, DateTime? scheduledFor, DateTime? promisedAt, DateTime? acceptedAt, DateTime? readyAt, DateTime? completedAt, String? instructions, int subtotalCents, int discountCents, int deliveryFeeCents, int serviceFeeCents, int otherFeesCents, int taxCents, int tipCents, int totalCents, int refundedCents, int pointsEarned, String? deliveryTrackingUrl, String? cancelReason, DateTime? arrivedAt, String? paymentStatus, Map<String, dynamic>? addressSnapshot, Map<String, dynamic>? curbsideDetails, Map<String, dynamic>? driverSnapshot, List<OrderItem> orderItems
 });
 
 
@@ -326,7 +362,7 @@ class __$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? shortCode = null,Object? restaurantId = null,Object? locationId = null,Object? mode = null,Object? status = null,Object? createdAt = null,Object? scheduledFor = freezed,Object? promisedAt = freezed,Object? acceptedAt = freezed,Object? readyAt = freezed,Object? completedAt = freezed,Object? instructions = freezed,Object? subtotalCents = null,Object? discountCents = null,Object? deliveryFeeCents = null,Object? serviceFeeCents = null,Object? otherFeesCents = null,Object? taxCents = null,Object? tipCents = null,Object? totalCents = null,Object? refundedCents = null,Object? pointsEarned = null,Object? deliveryTrackingUrl = freezed,Object? orderItems = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? shortCode = null,Object? restaurantId = null,Object? locationId = null,Object? mode = null,Object? status = null,Object? createdAt = null,Object? scheduledFor = freezed,Object? promisedAt = freezed,Object? acceptedAt = freezed,Object? readyAt = freezed,Object? completedAt = freezed,Object? instructions = freezed,Object? subtotalCents = null,Object? discountCents = null,Object? deliveryFeeCents = null,Object? serviceFeeCents = null,Object? otherFeesCents = null,Object? taxCents = null,Object? tipCents = null,Object? totalCents = null,Object? refundedCents = null,Object? pointsEarned = null,Object? deliveryTrackingUrl = freezed,Object? cancelReason = freezed,Object? arrivedAt = freezed,Object? paymentStatus = freezed,Object? addressSnapshot = freezed,Object? curbsideDetails = freezed,Object? driverSnapshot = freezed,Object? orderItems = null,}) {
   return _then(_Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,shortCode: null == shortCode ? _self.shortCode : shortCode // ignore: cast_nullable_to_non_nullable
@@ -352,7 +388,13 @@ as int,totalCents: null == totalCents ? _self.totalCents : totalCents // ignore:
 as int,refundedCents: null == refundedCents ? _self.refundedCents : refundedCents // ignore: cast_nullable_to_non_nullable
 as int,pointsEarned: null == pointsEarned ? _self.pointsEarned : pointsEarned // ignore: cast_nullable_to_non_nullable
 as int,deliveryTrackingUrl: freezed == deliveryTrackingUrl ? _self.deliveryTrackingUrl : deliveryTrackingUrl // ignore: cast_nullable_to_non_nullable
-as String?,orderItems: null == orderItems ? _self._orderItems : orderItems // ignore: cast_nullable_to_non_nullable
+as String?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
+as String?,arrivedAt: freezed == arrivedAt ? _self.arrivedAt : arrivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,paymentStatus: freezed == paymentStatus ? _self.paymentStatus : paymentStatus // ignore: cast_nullable_to_non_nullable
+as String?,addressSnapshot: freezed == addressSnapshot ? _self._addressSnapshot : addressSnapshot // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,curbsideDetails: freezed == curbsideDetails ? _self._curbsideDetails : curbsideDetails // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,driverSnapshot: freezed == driverSnapshot ? _self._driverSnapshot : driverSnapshot // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,orderItems: null == orderItems ? _self._orderItems : orderItems // ignore: cast_nullable_to_non_nullable
 as List<OrderItem>,
   ));
 }
@@ -661,7 +703,7 @@ as List<OrderItemModifier>,
 /// @nodoc
 mixin _$OrderItemModifier {
 
- String get group; String get name; int get priceCents; String? get placement;
+ String get group; String get name; int get priceCents; String? get placement; String? get modifierId; String? get groupId;
 /// Create a copy of OrderItemModifier
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -675,20 +717,20 @@ $OrderItemModifierCopyWith<OrderItemModifier> get copyWith => _$OrderItemModifie
 @override
 bool operator ==(Object other) {
   final _this = this as OrderItemModifier;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemModifier&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.priceCents, _this.priceCents) || other.priceCents == _this.priceCents)&&(identical(other.placement, _this.placement) || other.placement == _this.placement));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemModifier&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.priceCents, _this.priceCents) || other.priceCents == _this.priceCents)&&(identical(other.placement, _this.placement) || other.placement == _this.placement)&&(identical(other.modifierId, _this.modifierId) || other.modifierId == _this.modifierId)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OrderItemModifier;
-  return Object.hash(runtimeType,_this.group,_this.name,_this.priceCents,_this.placement);
+  return Object.hash(runtimeType,_this.group,_this.name,_this.priceCents,_this.placement,_this.modifierId,_this.groupId);
 }
 
 @override
 String toString() {
   final _this = this as OrderItemModifier;
-  return 'OrderItemModifier(group: ${_this.group}, name: ${_this.name}, priceCents: ${_this.priceCents}, placement: ${_this.placement})';
+  return 'OrderItemModifier(group: ${_this.group}, name: ${_this.name}, priceCents: ${_this.priceCents}, placement: ${_this.placement}, modifierId: ${_this.modifierId}, groupId: ${_this.groupId})';
 }
 
 
@@ -699,7 +741,7 @@ abstract mixin class $OrderItemModifierCopyWith<$Res>  {
   factory $OrderItemModifierCopyWith(OrderItemModifier value, $Res Function(OrderItemModifier) _then) = _$OrderItemModifierCopyWithImpl;
 @useResult
 $Res call({
- String group, String name, int priceCents, String? placement
+ String group, String name, int priceCents, String? placement, String? modifierId, String? groupId
 });
 
 
@@ -716,12 +758,14 @@ class _$OrderItemModifierCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemModifier
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? group = null,Object? name = null,Object? priceCents = null,Object? placement = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? group = null,Object? name = null,Object? priceCents = null,Object? placement = freezed,Object? modifierId = freezed,Object? groupId = freezed,}) {
   return _then(OrderItemModifier(
 group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,priceCents: null == priceCents ? _self.priceCents : priceCents // ignore: cast_nullable_to_non_nullable
 as int,placement: freezed == placement ? _self.placement : placement // ignore: cast_nullable_to_non_nullable
+as String?,modifierId: freezed == modifierId ? _self.modifierId : modifierId // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -807,10 +851,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String group,  String name,  int priceCents,  String? placement)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String group,  String name,  int priceCents,  String? placement,  String? modifierId,  String? groupId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderItemModifier() when $default != null:
-return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
+return $default(_that.group,_that.name,_that.priceCents,_that.placement,_that.modifierId,_that.groupId);case _:
   return orElse();
 
 }
@@ -828,10 +872,10 @@ return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String group,  String name,  int priceCents,  String? placement)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String group,  String name,  int priceCents,  String? placement,  String? modifierId,  String? groupId)  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemModifier():
-return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
+return $default(_that.group,_that.name,_that.priceCents,_that.placement,_that.modifierId,_that.groupId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -848,10 +892,10 @@ return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String group,  String name,  int priceCents,  String? placement)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String group,  String name,  int priceCents,  String? placement,  String? modifierId,  String? groupId)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemModifier() when $default != null:
-return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
+return $default(_that.group,_that.name,_that.priceCents,_that.placement,_that.modifierId,_that.groupId);case _:
   return null;
 
 }
@@ -863,13 +907,15 @@ return $default(_that.group,_that.name,_that.priceCents,_that.placement);case _:
 @JsonSerializable()
 
 class _OrderItemModifier implements OrderItemModifier {
-  const _OrderItemModifier({required this.group, required this.name, this.priceCents = 0, this.placement});
+  const _OrderItemModifier({required this.group, required this.name, this.priceCents = 0, this.placement, this.modifierId, this.groupId});
   factory _OrderItemModifier.fromJson(Map<String, dynamic> json) => _$OrderItemModifierFromJson(json);
 
 @override final  String group;
 @override final  String name;
 @override@JsonKey() final  int priceCents;
 @override final  String? placement;
+@override final  String? modifierId;
+@override final  String? groupId;
 
 /// Create a copy of OrderItemModifier
 /// with the given fields replaced by the non-null parameter values.
@@ -884,18 +930,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemModifier&&(identical(other.group, group) || other.group == group)&&(identical(other.name, name) || other.name == name)&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.placement, placement) || other.placement == placement));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemModifier&&(identical(other.group, group) || other.group == group)&&(identical(other.name, name) || other.name == name)&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.placement, placement) || other.placement == placement)&&(identical(other.modifierId, modifierId) || other.modifierId == modifierId)&&(identical(other.groupId, groupId) || other.groupId == groupId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,group,name,priceCents,placement);
+    return Object.hash(runtimeType,group,name,priceCents,placement,modifierId,groupId);
 }
 
 @override
 String toString() {
-    return 'OrderItemModifier(group: $group, name: $name, priceCents: $priceCents, placement: $placement)';
+    return 'OrderItemModifier(group: $group, name: $name, priceCents: $priceCents, placement: $placement, modifierId: $modifierId, groupId: $groupId)';
 }
 
 
@@ -906,7 +952,7 @@ abstract mixin class _$OrderItemModifierCopyWith<$Res> implements $OrderItemModi
   factory _$OrderItemModifierCopyWith(_OrderItemModifier value, $Res Function(_OrderItemModifier) _then) = __$OrderItemModifierCopyWithImpl;
 @override @useResult
 $Res call({
- String group, String name, int priceCents, String? placement
+ String group, String name, int priceCents, String? placement, String? modifierId, String? groupId
 });
 
 
@@ -923,12 +969,14 @@ class __$OrderItemModifierCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemModifier
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? group = null,Object? name = null,Object? priceCents = null,Object? placement = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? group = null,Object? name = null,Object? priceCents = null,Object? placement = freezed,Object? modifierId = freezed,Object? groupId = freezed,}) {
   return _then(_OrderItemModifier(
 group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,priceCents: null == priceCents ? _self.priceCents : priceCents // ignore: cast_nullable_to_non_nullable
 as int,placement: freezed == placement ? _self.placement : placement // ignore: cast_nullable_to_non_nullable
+as String?,modifierId: freezed == modifierId ? _self.modifierId : modifierId // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

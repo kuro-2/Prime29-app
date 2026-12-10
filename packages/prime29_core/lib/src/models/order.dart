@@ -32,6 +32,12 @@ abstract class Order with _$Order {
     @Default(0) int refundedCents,
     @Default(0) int pointsEarned,
     String? deliveryTrackingUrl,
+    String? cancelReason,
+    DateTime? arrivedAt,
+    String? paymentStatus,
+    Map<String, dynamic>? addressSnapshot,
+    Map<String, dynamic>? curbsideDetails,
+    Map<String, dynamic>? driverSnapshot,
     @Default(<OrderItem>[]) List<OrderItem> orderItems,
   }) = _Order;
 
@@ -61,6 +67,8 @@ abstract class OrderItemModifier with _$OrderItemModifier {
     required String name,
     @Default(0) int priceCents,
     String? placement,
+    String? modifierId,
+    String? groupId,
   }) = _OrderItemModifier;
 
   factory fromJson(Map<String, dynamic> json) =>
