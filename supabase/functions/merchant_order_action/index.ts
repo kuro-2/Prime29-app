@@ -5,6 +5,7 @@ import { handler, HttpError, json, parseBody } from "../_shared/http.ts";
 import { adminClient, must, requireUser } from "../_shared/supabase.ts";
 import { processOrderRefunds } from "../_shared/refund.ts";
 import { afterTransition } from "../_shared/hooks.ts";
+import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
 
 const schema = z.object({
   order_id: z.string().uuid(),
@@ -37,6 +38,8 @@ const TARGET: Record<string, string> = {
   delivered: "delivered",
   cancel: "cancelled_by_store",
 };
+
+registerDeliveryHooks();
 
 Deno.serve(handler(async (req) => {
   const body = await parseBody(req, schema);

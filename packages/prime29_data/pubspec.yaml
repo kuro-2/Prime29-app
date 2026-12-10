@@ -15,6 +15,7 @@ dependencies:
   http: ^1.6.0
   prime29_core: any
   supabase_flutter: ^2.18.4
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

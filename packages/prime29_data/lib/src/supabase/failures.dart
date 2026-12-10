@@ -16,6 +16,8 @@ AppFailure mapFailure(Object error) => switch (error) {
     const PermissionFailure(),
   PostgrestException(:final code) when code == 'PGRST116' =>
     const NotFoundFailure(),
+  PostgrestException(:final code) when code == '23505' =>
+    const ValidationFailure(alreadyExistsMessage),
   PostgrestException(:final code, :final message) when code == '22023' =>
     ValidationFailure(message),
   _ => UnknownFailure(cause: error),
@@ -43,3 +45,6 @@ Future<Result<T>> guard<T>(Future<T> Function() body) async {
     return Err(mapFailure(e));
   }
 }
+
+/// Shown for unique-constraint conflicts (Postgres 23505).
+const alreadyExistsMessage = 'That already exists. Try a different name.';

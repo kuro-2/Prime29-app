@@ -39,6 +39,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps key: git-ignored android/local.properties (MAPS_API_KEY=...)
+        // or the MAPS_API_KEY env var on CI. Empty = maps fall back gracefully.
+        val localProps = Properties().apply {
+            val f = rootProject.file("local.properties")
+            if (f.exists()) FileInputStream(f).use { load(it) }
+        }
+        manifestPlaceholders["MAPS_API_KEY"] =
+            localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY")
+                ?: System.getenv("GOOGLE_MAPS_API_KEY") ?: ""
     }
 
     signingConfigs {

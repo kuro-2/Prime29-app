@@ -184,7 +184,30 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                     text: _address(o.addressSnapshot!),
                   ),
                 ],
-                if (o.driverSnapshot?['name'] != null)
+                if (o.deliveryStatus == 'failed' && o.status.isActive) ...[
+                  SizedBox(height: s.s3),
+                  InfoBanner(
+                    tone: Tone.error,
+                    title: 'Courier request failed',
+                    message: 'Try again, or deliver it with your own driver.',
+                    actionLabel: 'Request again',
+                    onAction: () async {
+                      final res = await ref
+                          .read(merchantRepositoryProvider)
+                          .requestCourier(o.id);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            res.failureOrNull?.message ?? 'Courier requested',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ] else if (courierLabel(o) case final courier?)
+                  _Line(icon: Prime29Icons.truck, text: courier)
+                else if (o.driverSnapshot?['name'] != null)
                   _Line(
                     icon: Prime29Icons.truck,
                     text: 'Driver: ${o.driverSnapshot!['name']}',

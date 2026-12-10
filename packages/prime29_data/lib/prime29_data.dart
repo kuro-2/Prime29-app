@@ -1,6 +1,7 @@
 /// Prime29 data layer: Supabase repositories and providers.
 library;
 
+export 'src/maps/maps_loader.dart';
 export 'src/providers.dart';
 export 'src/repositories/auth_repository.dart';
 export 'src/repositories/checkout_repository.dart';

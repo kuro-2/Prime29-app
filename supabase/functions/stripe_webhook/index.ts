@@ -2,6 +2,8 @@
 // branch is idempotent because Stripe retries deliveries.
 import { env, json } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
+import { autoAcceptIfEnabled } from "../_shared/auto_accept.ts";
+import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
 import { cryptoProvider, type Stripe, stripe } from "../_shared/stripe.ts";
 
 Deno.serve(async (req) => {
@@ -30,6 +32,8 @@ Deno.serve(async (req) => {
   }
 });
 
+registerDeliveryHooks();
+
 async function handle(event: Stripe.Event) {
   const db = adminClient();
   switch (event.type) {
@@ -37,11 +41,12 @@ async function handle(event: Stripe.Event) {
       const pi = event.data.object as Stripe.PaymentIntent;
       const orderId = pi.metadata?.order_id;
       if (!orderId) return;
-      const { error } = await db.rpc("mark_order_paid", {
+      const { data: placed, error } = await db.rpc("mark_order_paid", {
         p_order: orderId,
         p_payment_intent: pi.id,
       });
       if (error) throw error;
+      if (placed === true) await autoAcceptIfEnabled(db, orderId);
       // Record the sale with Stripe Tax for filing (best effort, idempotent by reference).
       const { data: order } = await db.from("orders").select("tax_calculation_id, short_code")
         .eq("id", orderId).maybeSingle();

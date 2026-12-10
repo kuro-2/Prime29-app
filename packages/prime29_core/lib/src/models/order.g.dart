@@ -41,6 +41,8 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   refundedCents: (json['refunded_cents'] as num?)?.toInt() ?? 0,
   pointsEarned: (json['points_earned'] as num?)?.toInt() ?? 0,
   deliveryTrackingUrl: json['delivery_tracking_url'] as String?,
+  deliveryStatus: json['delivery_status'] as String?,
+  deliveryProvider: json['delivery_provider'] as String?,
   cancelReason: json['cancel_reason'] as String?,
   arrivedAt: json['arrived_at'] == null
       ? null
@@ -84,6 +86,8 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'refunded_cents': instance.refundedCents,
   'points_earned': instance.pointsEarned,
   'delivery_tracking_url': ?instance.deliveryTrackingUrl,
+  'delivery_status': ?instance.deliveryStatus,
+  'delivery_provider': ?instance.deliveryProvider,
   'cancel_reason': ?instance.cancelReason,
   'arrived_at': ?instance.arrivedAt?.toIso8601String(),
   'payment_status': ?instance.paymentStatus,

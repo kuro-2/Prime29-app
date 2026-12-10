@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_data/prime29_data.dart';
@@ -173,6 +174,10 @@ class _Tracker extends ConsumerWidget {
         if (view.etaDetail.isNotEmpty)
           Text(view.etaDetail, style: t.bodyL.copyWith(color: c.inkMuted)),
         SizedBox(height: s.s4),
+        if (DriverMap.canShow(detail.order, active: view.isActive)) ...[
+          DriverMap(order: detail.order, store: detail.place),
+          SizedBox(height: s.s3),
+        ],
         _PlaceCard(detail: detail, view: view),
         SizedBox(height: s.s4),
         OrderStatusTracker(
@@ -255,6 +260,79 @@ class _Tracker extends ConsumerWidget {
     } else {
       await HapticFeedback.lightImpact();
     }
+  }
+}
+
+/// Live courier position for delivery orders (DoorDash/Uber report it;
+/// updates arrive with the order over Realtime). Needs a Maps key.
+class DriverMap extends ConsumerWidget {
+  const new({required this.order, required this.store, super.key});
+
+  final Order order;
+  final OrderPlace store;
+
+  static bool canShow(Order o, {required bool active}) =>
+      active &&
+      o.mode == FulfillmentMode.delivery &&
+      o.driverSnapshot?['lat'] is num &&
+      o.driverSnapshot?['lng'] is num;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!(ref.watch(mapsReadyProvider).value ?? false)) {
+      return const SizedBox.shrink();
+    }
+    final d = order.driverSnapshot!;
+    final driver = gm.LatLng(
+      (d['lat'] as num).toDouble(),
+      (d['lng'] as num).toDouble(),
+    );
+    final a = order.addressSnapshot;
+    final home = a?['lat'] is num
+        ? gm.LatLng((a!['lat'] as num).toDouble(), (a['lng'] as num).toDouble())
+        : null;
+    final s = context.space;
+    return Semantics(
+      label: 'Map showing your driver',
+      child: ClipRRect(
+        borderRadius: context.radius.rL,
+        child: SizedBox(
+          height: s.s16 * 3,
+          child: gm.GoogleMap(
+            initialCameraPosition: gm.CameraPosition(target: driver, zoom: 14),
+            zoomControlsEnabled: false,
+            myLocationButtonEnabled: false,
+            mapToolbarEnabled: false,
+            markers: {
+              gm.Marker(
+                markerId: const gm.MarkerId('driver'),
+                position: driver,
+                infoWindow: gm.InfoWindow(
+                  title: d['name'] as String? ?? 'Your driver',
+                ),
+                icon: gm.BitmapDescriptor.defaultMarkerWithHue(
+                  gm.BitmapDescriptor.hueAzure,
+                ),
+              ),
+              gm.Marker(
+                markerId: const gm.MarkerId('store'),
+                position: gm.LatLng(store.lat, store.lng),
+                infoWindow: gm.InfoWindow(title: store.restaurantName),
+              ),
+              if (home != null)
+                gm.Marker(
+                  markerId: const gm.MarkerId('home'),
+                  position: home,
+                  infoWindow: const gm.InfoWindow(title: 'You'),
+                  icon: gm.BitmapDescriptor.defaultMarkerWithHue(
+                    gm.BitmapDescriptor.hueGreen,
+                  ),
+                ),
+            },
+          ),
+        ),
+      ),
+    );
   }
 }
 

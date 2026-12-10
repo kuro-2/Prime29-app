@@ -413,3 +413,7 @@ verify_jwt = false
 
 [functions.order_jobs]
 verify_jwt = false
+
+# Called by DoorDash (Authorization header secret), not by users.
+[functions.delivery_webhook]
+verify_jwt = false

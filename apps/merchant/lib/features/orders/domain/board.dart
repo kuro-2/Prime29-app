@@ -139,3 +139,26 @@ enum NextStep {
 
 /// Reasons offered when rejecting (PRD §5.3).
 const rejectReasons = ['Too busy', 'Item unavailable', 'Closing soon', 'Other'];
+
+/// Courier progress for delivery orders (DoorDash Drive / Uber Direct),
+/// or null when the store delivers itself or nothing was requested yet.
+String? courierLabel(Order o) {
+  final provider = switch (o.deliveryProvider) {
+    'doordash' => 'DoorDash',
+    'uber' => 'Uber',
+    _ => 'Courier',
+  };
+  final driver = o.driverSnapshot?['name'] as String?;
+  final who = driver == null ? provider : '$driver ($provider)';
+  return switch (o.deliveryStatus) {
+    null => null,
+    'created' => 'Finding a $provider courier…',
+    'assigned' => '$who is on the way to you',
+    'arriving_pickup' => '$who is arriving',
+    'picked_up' || 'arriving_dropoff' => '$who picked it up',
+    'delivered' => 'Delivered by $who',
+    'cancelled' => '$provider delivery cancelled',
+    'failed' => 'Courier request failed',
+    final other => '$provider: $other',
+  };
+}

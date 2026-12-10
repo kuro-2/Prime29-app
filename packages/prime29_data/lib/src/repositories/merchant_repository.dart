@@ -171,7 +171,8 @@ class MerchantRepository {
         .from('locations')
         .select(
           '*, opening_hours(*), delivery_zones(id, name, fee_cents, '
-          'min_order_cents, extra_minutes, provider, active), fees(*)',
+          'min_order_cents, extra_minutes, provider, active), fees(*), '
+          'special_hours(*)',
         )
         .eq('id', id)
         .single(),

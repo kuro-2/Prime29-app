@@ -7,6 +7,10 @@ import { adminClient, must, requireUser } from "../_shared/supabase.ts";
 import { buildQuote, quoteInputSchema } from "../_shared/quote.ts";
 import { hashJson, signToken, verifyToken } from "../_shared/token.ts";
 import { stripe, stripeConfigured } from "../_shared/stripe.ts";
+import { autoAcceptIfEnabled } from "../_shared/auto_accept.ts";
+import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
+
+registerDeliveryHooks();
 
 const schema = z.object({
   quote: quoteInputSchema,
@@ -179,6 +183,7 @@ Deno.serve(handler(async (req) => {
       }),
       "sim",
     );
+    await autoAcceptIfEnabled(db, order.id);
     return json({ order_id: order.id, short_code: order.short_code, payment: { simulated: true } });
   }
   if ((!internals.stripeAccountId || !internals.chargesEnabled) && isProd()) {

@@ -6,6 +6,9 @@ import 'package:merchant/app/session.dart';
 import 'package:merchant/features/auth/presentation/pin_pad.dart';
 import 'package:merchant/features/onboarding/presentation/go_live_card.dart';
 import 'package:merchant/features/orders/application/board_providers.dart';
+import 'package:merchant/features/promotions/presentation/promotions_page.dart';
+import 'package:merchant/features/settings/presentation/settings_pages.dart';
+import 'package:merchant/features/settings/presentation/zones_page.dart';
 import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_data/prime29_data.dart';
 import 'package:prime29_ui/prime29_ui.dart';
@@ -58,6 +61,53 @@ class MoreScreen extends ConsumerWidget {
                     padding: EdgeInsets.only(bottom: s.s4),
                     child: GoLiveCard(restaurantId: place.restaurantId),
                   ),
+                if (canManage(role) && place?.locationId != null) ...[
+                  const SectionHeader(title: 'Store'),
+                  card([
+                    for (final (icon, title, subtitle, page)
+                        in <(IconData, String, String, Widget)>[
+                          (
+                            Prime29Icons.clock,
+                            'Hours',
+                            'Regular hours, holidays and special days',
+                            const HoursSettings(),
+                          ),
+                          (
+                            Prime29Icons.settings,
+                            'Ordering',
+                            'Delivery, pickup, prep time, busy limits, tips',
+                            const OrderingSettings(),
+                          ),
+                          (
+                            Prime29Icons.coins,
+                            'Fees',
+                            'Service, small-order and packaging fees',
+                            const FeesSettings(),
+                          ),
+                          (
+                            Prime29Icons.delivery,
+                            'Delivery zones',
+                            'Where you deliver, fees and courier service',
+                            const ZonesSettings(),
+                          ),
+                          (
+                            Prime29Icons.promotions,
+                            'Promotions',
+                            'Offer codes, automatic deals and results',
+                            const PromotionsSettings(),
+                          ),
+                        ])
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(icon),
+                        title: Text(title),
+                        subtitle: Text(subtitle),
+                        trailing: const Icon(Prime29Icons.chevronRight),
+                        onTap: () =>
+                            unawaited(SettingsPage.push(context, title, page)),
+                      ),
+                  ]),
+                ],
                 const SectionHeader(title: 'This device'),
                 card([
                   ToggleRow(

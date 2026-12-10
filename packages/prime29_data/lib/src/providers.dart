@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prime29_data/src/maps/maps_loader.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
 import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
@@ -18,6 +19,12 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final discoveryRepositoryProvider = Provider<DiscoveryRepository>(
   (ref) => DiscoveryRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Whether Google Maps can render (key configured; on web, script loaded).
+final mapsReadyProvider = FutureProvider<bool>(
+  (ref) =>
+      ensureMapsLoaded(const String.fromEnvironment('GOOGLE_MAPS_API_KEY')),
 );
 
 /// Places client using the app's Maps key (unconfigured when empty).

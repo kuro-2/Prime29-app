@@ -196,6 +196,21 @@ export async function buildQuote(
         : `${restaurant.name} is closed right now. You can schedule for later.`,
     });
   }
+  // Throttling: max orders per 15-minute slot (PRD §5.5).
+  if (loc.max_orders_per_slot) {
+    const full = must(
+      await db.rpc("slot_is_full", { p_location: loc.id, p_at: at.toISOString() }),
+      "slot",
+    );
+    if (full === true) {
+      blockers.push({
+        code: "busy",
+        message: scheduledFor
+          ? "That time is fully booked. Please pick another."
+          : `${restaurant.name} is very busy right now. You can schedule for later.`,
+      });
+    }
+  }
   const activeMenus = new Set(
     (must(
       await db.rpc("active_menu_ids", { lid: loc.id, at_time: at.toISOString() }),

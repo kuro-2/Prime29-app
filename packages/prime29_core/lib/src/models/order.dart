@@ -32,6 +32,12 @@ abstract class Order with _$Order {
     @Default(0) int refundedCents,
     @Default(0) int pointsEarned,
     String? deliveryTrackingUrl,
+
+    /// Courier state from DoorDash/Uber (assigned, picked_up, failed…).
+    String? deliveryStatus,
+
+    /// in_house, doordash or uber (set once a courier is requested).
+    String? deliveryProvider,
     String? cancelReason,
     DateTime? arrivedAt,
     String? paymentStatus,

@@ -85,3 +85,21 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Photos:** center-cropped to 4:3 and resized to ≤ 1200 px JPEG in an isolate before upload to `restaurant-media/<restaurant>/items/`. There's no manual crop UI in v1.
 - **CSV:** columns `menu, category, item, description, price, calories, allergens, dietary, badges, active` (lists separated with `|`). Rows are upserted by menu/category/item name. Bad rows are skipped and reported with line numbers.
 - **Adjust** = partial refund (`merchant_order_action` `refund` with amount and reason "Removed …"), manager-only, like Cancel after acceptance. Printing is v1.1 (PRD), so there's no Print button yet.
+
+## P7 — Store settings, delivery & promotions
+
+- **Settings live under More → Store** (managers and owners): Hours (regular + holidays/special days), Ordering (modes, prep, scheduling, auto-cancel, auto-accept, throttling, pickup tips), Fees, Delivery zones, Promotions. Pages are pushed routes (iOS swipe-back).
+- **Hours editor:** the merchant app uses `prime29_ui`'s `HoursEditor` through a thin adapter (`WeeklyHours`) that maps its Monday-first grid to stored `opening_hours` (0 = Sunday).
+- **Throttling:** `slot_is_full(location, at)` counts live and paid orders in the same 15-minute slot (scheduled time, else placement time). `quote_order` blocks with code `busy` ("very busy right now, schedule for later").
+- **Auto-accept** (was stored but never acted on): ASAP orders are accepted with default prep plus busy minutes as soon as payment clears (Stripe webhook, or the dev simulated-payment path). Then the usual after-transition hooks run. Scheduled orders stay for staff.
+- **Delivery zones:** draw a polygon (tap to add corners, drag to move) or set a radius. `upsert_polygon_zone` validates the shape (≥ 3 points, not self-crossing) and `location_zones` returns outlines. With a Maps key the editor uses Google Maps. Without one it shows a plotted grid in miles around the store, so zones can be drawn and tested with no keys. Existing zones open in polygon mode, because radius zones are stored as polygons.
+- **Maps keys stay out of git:** Android reads `MAPS_API_KEY` from git-ignored `android/local.properties` or the `MAPS_API_KEY`/`GOOGLE_MAPS_API_KEY` env var. iOS reads Info.plist `GMSApiKey = $(MAPS_API_KEY)`; Codemagic passes it from `GOOGLE_MAPS_API_KEY`. Web injects the Maps JS at runtime from the `GOOGLE_MAPS_API_KEY` dart-define (`mapsReadyProvider`).
+- **Delivery providers** sit behind `_shared/delivery` (`DeliveryProvider` interface):
+  - **DoorDash Drive v2** is implemented: DD-JWT-V1 signing, create/cancel, webhook auth via the portal's Authorization header, status mapping.
+  - **Uber Direct** is listed as "coming soon".
+  - Dispatch happens on **accept** (DoorDash times pickup from `pickup_time`). Cancel or reject cancels the courier.
+  - Without DoorDash keys in dev, third-party zones use a **simulated courier**. Drive it by POSTing to `delivery_webhook` with `x-simulated-delivery: $DELIVERY_WEBHOOK_SECRET`. It is never used when `APP_ENV=prod`, where a missing key means the order falls back to in-house.
+  - Courier updates go through `apply_delivery_update`: `picked_up` → out for delivery, `delivered` → delivered. The driver snapshot is merged, not replaced.
+  - A failed request shows "Courier request failed — Request again" on the board (`delivery_dispatch`) and writes an audit row.
+- **Customer tracker:** when the courier reports a position and a Maps key is configured, a live map shows driver, store and destination (updates arrive with the order over Realtime). Otherwise it keeps the card with the provider's live tracking link.
+- **Promotions:** CRUD under RLS for managers. Validation lives in `PromotionDraft` (unit-tested). Codes are upper-cased and unique per restaurant; a duplicate shows "Another offer already uses that code." Performance comes from `promotion_stats` (redemptions, discount cost, revenue of non-cancelled orders; all time).
