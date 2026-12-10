@@ -219,3 +219,70 @@ export function render(
       return {};
   }
 }
+
+const fmtPts = (n: unknown) => Number(n ?? 0).toLocaleString("en-US");
+
+function mail(subject: string, text: string) {
+  return { subject, text, html: `<p>${esc(text).replace(/\n/g, "<br>")}</p>` };
+}
+
+/** Notices that aren't about one order (loyalty, P8). */
+export function renderAccount(template: string, p: Record<string, unknown>): Rendered {
+  const r = String(p.restaurant_name ?? "your favorite spot");
+  const program = String(p.program_name ?? "Rewards");
+  switch (template) {
+    case "loyalty_tier_up":
+      return {
+        push: {
+          title: `You're ${p.tier} now 🎉`,
+          body: `Welcome to ${p.tier} at ${r}. Your perks start today.`,
+        },
+      };
+    case "loyalty_tier_grace": {
+      const text = `Heads up: to keep ${p.tier} at ${r}, earn a few more points by ${p.until}. ` +
+        `After that you'll move to the tier that matches your last 12 months.`;
+      return {
+        push: {
+          title: `Keep your ${p.tier} status`,
+          body: `Order by ${p.until} to stay ${p.tier} at ${r}.`,
+        },
+        email: mail(`Keep your ${p.tier} status at ${r}`, text),
+      };
+    }
+    case "loyalty_tier_down":
+      return {
+        push: {
+          title: `Your ${program} tier changed`,
+          body: `You're now ${p.tier} at ${r}. Every order counts toward the next tier.`,
+        },
+      };
+    case "loyalty_points_expiring": {
+      const text = `${fmtPts(p.points)} points at ${r} expire in ${p.days} days. ` +
+        `Any order keeps them alive, or use them on a reward.`;
+      return {
+        push: {
+          title: `${fmtPts(p.points)} points expire in ${p.days} days`,
+          body: `Order from ${r} to keep them.`,
+        },
+        email: mail(`Your ${r} points expire in ${p.days} days`, text),
+      };
+    }
+    case "loyalty_birthday": {
+      const text =
+        `Happy birthday from ${r}! ${p.reward} is waiting in your rewards for the next 7 days.`;
+      return {
+        push: { title: "Happy birthday! 🎂", body: `${p.reward} from ${r} is yours this week.` },
+        email: mail(`A birthday treat from ${r}`, text),
+      };
+    }
+    case "loyalty_referral_reward":
+      return {
+        push: {
+          title: `+${fmtPts(p.points)} points`,
+          body: `Your friend placed their first order at ${r}. Thanks for sharing!`,
+        },
+      };
+    default:
+      return {};
+  }
+}

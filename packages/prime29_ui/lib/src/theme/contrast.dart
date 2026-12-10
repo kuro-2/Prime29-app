@@ -19,3 +19,12 @@ Color ensureContrastWithWhite(Color color, {double minRatio = 4.5}) {
   }
   return hsl.toColor();
 }
+
+/// Parses a restaurant's `brand_color` ("#C8102E" or "C8102E"); null if
+/// missing or malformed.
+Color? colorFromHex(String? hex) {
+  final h = hex?.replaceFirst('#', '').trim();
+  if (h == null || h.length != 6) return null;
+  final v = int.tryParse(h, radix: 16);
+  return v == null ? null : Color(0xFF000000 | v);
+}

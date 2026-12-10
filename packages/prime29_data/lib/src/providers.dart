@@ -3,6 +3,7 @@ import 'package:prime29_data/src/maps/maps_loader.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
 import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
+import 'package:prime29_data/src/repositories/loyalty_repository.dart';
 import 'package:prime29_data/src/repositories/merchant_repository.dart';
 import 'package:prime29_data/src/repositories/orders_repository.dart';
 import 'package:prime29_data/src/repositories/places_client.dart';
@@ -53,4 +54,8 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 
 final merchantRepositoryProvider = Provider<MerchantRepository>(
   (ref) => MerchantRepository(ref.watch(supabaseClientProvider)),
+);
+
+final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
+  (ref) => LoyaltyRepository(ref.watch(supabaseClientProvider)),
 );

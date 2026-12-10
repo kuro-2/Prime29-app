@@ -557,3 +557,49 @@ export function applicationFee(t: Totals, commissionBps: number, thirdPartyDeliv
   return bps(food, commissionBps) + t.serviceFeeCents + t.taxCents +
     (thirdPartyDelivery ? t.deliveryFeeCents + t.tipCents : 0);
 }
+
+export interface BonusEvent {
+  kind: "multiplier" | "item";
+  multiplier: number;
+  itemId: string | null;
+  points: number;
+}
+
+/**
+ * Points for an order (PRD §6.1): base × tier × the best running
+ * "double points" event, plus per-item bonuses; nothing under the
+ * minimum; clipped to the program's daily cap.
+ */
+export function loyaltyEarn(args: {
+  subtotalAfterDiscount: number;
+  pointsPerDollar: number;
+  tierMultiplier: number;
+  minOrderToEarnCents: number;
+  lines: { itemId: string; quantity: number }[];
+  events: BonusEvent[];
+  capPerDay: number;
+  earnedToday: number;
+}): { points: number; capped: boolean } {
+  const eventMult = Math.max(
+    1,
+    ...args.events.filter((e) => e.kind === "multiplier").map((e) => e.multiplier),
+  );
+  const base = pointsToEarn(
+    args.subtotalAfterDiscount,
+    args.pointsPerDollar,
+    args.tierMultiplier * eventMult,
+    args.minOrderToEarnCents,
+  );
+  if (base === 0) return { points: 0, capped: false };
+  const itemBonus = args.events.filter((e) => e.kind === "item").reduce(
+    (sum, e) =>
+      sum +
+      e.points *
+        args.lines.filter((l) => l.itemId === e.itemId).reduce((q, l) => q + l.quantity, 0),
+    0,
+  );
+  const total = base + itemBonus;
+  if (args.capPerDay <= 0) return { points: total, capped: false };
+  const room = Math.max(0, args.capPerDay - args.earnedToday);
+  return { points: Math.min(total, room), capped: total > room };
+}

@@ -7,6 +7,7 @@ import 'package:customer/features/checkout/application/checkout_controller.dart'
 import 'package:customer/features/location/application/fulfillment_controller.dart';
 import 'package:customer/features/location/presentation/address_sheet.dart';
 import 'package:customer/features/location/presentation/time_sheet.dart';
+import 'package:customer/features/rewards/presentation/reward_picker.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
@@ -307,6 +308,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                 ],
               ),
+            const _Section(
+              title: 'Rewards',
+              children: [CheckoutRewardPicker()],
+            ),
             _Section(
               title: 'Payment',
               children: [

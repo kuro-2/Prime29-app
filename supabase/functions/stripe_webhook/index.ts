@@ -51,6 +51,16 @@ async function handle(event: Stripe.Event) {
         await autoAcceptIfEnabled(db, orderId);
         await pushNowIfToast(db, orderId);
       }
+      // Card fingerprint for referral abuse checks (one reward per card).
+      if (typeof pi.latest_charge === "string") {
+        try {
+          const charge = await stripe().charges.retrieve(pi.latest_charge);
+          const fp = charge.payment_method_details?.card?.fingerprint;
+          if (fp) await db.from("orders").update({ card_fingerprint: fp }).eq("id", orderId);
+        } catch (e) {
+          console.warn("card fingerprint", orderId, (e as Error).message);
+        }
+      }
       // Record the sale with Stripe Tax for filing (best effort, idempotent by reference).
       const { data: order } = await db.from("orders").select("tax_calculation_id, short_code")
         .eq("id", orderId).maybeSingle();

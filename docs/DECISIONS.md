@@ -126,3 +126,14 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 4. Set **Testing**, place an app order, and check it prints with the right totals. Void it in Toast.
 5. Set **Live**. Choose where the kitchen runs (Prime29 board or Toast KDS).
 6. Watch the health panel for the first day. The nightly reconcile emails owners about any gaps.
+
+## P8 — Loyalty
+
+- **Balance can go negative after a refund.** When a refunded order's points were already spent, the proportional `earn_void` still posts. `loyalty_spendable` stops redemptions until the balance is positive again. We never take a reward back.
+- **Birthday points expire** through `loyalty_ledger.expires_at` (gift lapses after 30 days); `loyalty_daily()` posts the `expire` row. A birthday is only honored once it has been on file 30+ days (`profiles.birthday_set_at`), once per year, Feb 29 → Feb 28 in non-leap years, using the America/New_York date.
+- **Tiers use qualifying points in the last 12 months** (`loyalty_qualifying_points`). Upgrades are immediate; downgrades get a 30-day grace (`tier_grace_until`) with a notice. The merchant preview shows the base rate and the top tier's rate on a $25 order only — an approximation of the server rule.
+- **Same-device referral check** uses `device_sightings` (append-only history of which user held which push token), because `devices` is unique on `(fcm_token, app)` and only keeps the latest owner.
+- **Card fingerprint** (`orders.card_fingerprint`, from the Stripe charge in `stripe_webhook`) blocks referral payouts when the friend paid with the referrer's card.
+- **Velocity flag:** 4+ reward reservations in 24 h pauses the account (`flagged_at`); quotes say "Rewards are paused…" and a manager clears it from Members.
+- **Daily earn cap and bonus events** are applied in `quote_order` (`loyaltyEarn`), never on the client. The merchant screen mirrors only the base formula for its preview.
+- **Onboarding** offers a template (Classic / Generous / Simple / Not now). Revisiting the step never resets an existing program; "Reset from a template" in More → Loyalty asks first and keeps rewards and balances.

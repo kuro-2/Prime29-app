@@ -6,7 +6,7 @@ import { adminClient } from "../_shared/supabase.ts";
 import { processRefund } from "../_shared/refund.ts";
 import { fcmConfigured, sendPush } from "../_shared/fcm.ts";
 import { emailConfigured, sendEmail, sendSms, smsConfigured } from "../_shared/messaging.ts";
-import { type OrderContext, render } from "../_shared/templates.ts";
+import { type OrderContext, render, renderAccount } from "../_shared/templates.ts";
 
 Deno.serve(async (req) => {
   const secret = env("CRON_SECRET");
@@ -69,7 +69,9 @@ async function runOutbox(db: any) {
       const orderId = row.payload?.order_id as string | undefined;
       if (orderId && !contexts.has(orderId)) contexts.set(orderId, await orderContext(db, orderId));
       const ctx = orderId ? contexts.get(orderId) : null;
-      const msg = ctx ? render(row.template, ctx, row.payload) : {};
+      const msg = ctx
+        ? render(row.template, ctx, row.payload)
+        : renderAccount(row.template, row.payload ?? {});
       const status = await deliver(db, row, msg);
       await db.from("notifications_outbox").update({
         status,

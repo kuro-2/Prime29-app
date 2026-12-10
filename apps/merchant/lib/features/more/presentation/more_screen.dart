@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
 import 'package:merchant/features/auth/presentation/pin_pad.dart';
 import 'package:merchant/features/integrations/presentation/toast_page.dart';
+import 'package:merchant/features/loyalty/presentation/loyalty_page.dart';
 import 'package:merchant/features/onboarding/presentation/go_live_card.dart';
 import 'package:merchant/features/orders/application/board_providers.dart';
 import 'package:merchant/features/promotions/presentation/promotions_page.dart';
@@ -96,6 +97,12 @@ class MoreScreen extends ConsumerWidget {
                             'Promotions',
                             'Offer codes, automatic deals and results',
                             const PromotionsSettings(),
+                          ),
+                          (
+                            Prime29Icons.rewards,
+                            'Loyalty',
+                            'Points, tiers, rewards, members',
+                            const LoyaltySettings(),
                           ),
                           (
                             Prime29Icons.print,

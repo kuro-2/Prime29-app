@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
+import 'package:merchant/features/loyalty/application/loyalty_controller.dart';
+import 'package:merchant/features/loyalty/domain/loyalty_drafts.dart';
 import 'package:merchant/features/onboarding/application/onboarding_controller.dart';
 import 'package:merchant/features/onboarding/presentation/go_live_card.dart';
 import 'package:merchant/features/onboarding/presentation/hours_editor.dart';
@@ -45,10 +47,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     'Delivery area',
     'Payouts',
     'Menu',
+    'Rewards',
     'Go live',
   ];
 
   int _step = 0;
+
+  /// Loyalty template for the Rewards step (null = skip for now).
+  String? _loyaltyTemplate = loyaltyTemplates.first.$1;
   bool _busy = false;
   String? _error;
 
@@ -143,8 +149,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       _ => 'Enter the delivery fee and minimum as dollar amounts.',
     },
+    7 => await _saveLoyalty(),
     _ => null,
   };
+
+  Future<String?> _saveLoyalty() async {
+    final template = _loyaltyTemplate;
+    if (template == null) return null;
+    // Re-visiting the step doesn't reset a program that's already set up.
+    final existing = await ref.read(loyaltyConfigProvider.future);
+    if (existing != null) return null;
+    return await ref.read(loyaltyControllerProvider).applyTemplate(template);
+  }
 
   Future<String?> _saveAddress() async {
     final lat = double.tryParse(_lat.text.trim());
@@ -551,6 +567,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               label: 'Open the menu builder',
               icon: Prime29Icons.food,
               onPressed: () => context.go('/menu'),
+            ),
+          ],
+        );
+      case 7:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Reward regulars with points on every order. Pick a starting '
+              'point; you can change it any time in More → Loyalty.',
+              style: muted,
+            ),
+            SizedBox(height: s.s4),
+            for (final (id, name, help) in loyaltyTemplates)
+              RadioRow(
+                label: name,
+                subtitle: help,
+                selected: _loyaltyTemplate == id,
+                onTap: () => setState(() => _loyaltyTemplate = id),
+              ),
+            RadioRow(
+              label: 'Not now',
+              subtitle: 'You can add loyalty later.',
+              selected: _loyaltyTemplate == null,
+              onTap: () => setState(() => _loyaltyTemplate = null),
             ),
           ],
         );

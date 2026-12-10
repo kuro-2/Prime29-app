@@ -12,8 +12,8 @@ import {
   type GroupRow,
   type ItemRow,
   type LineIssue,
+  loyaltyEarn,
   type Mode,
-  pointsToEarn,
   type PricedLine,
   priceLines,
   type PromoRow,
@@ -327,7 +327,7 @@ export async function buildQuote(
   // ---- loyalty
   const program = must(
     await db.from("loyalty_programs").select(
-      "id, active, points_per_dollar, min_order_to_earn_cents, stack_with_promos",
+      "id, active, points_per_dollar, min_order_to_earn_cents, stack_with_promos, earn_cap_per_day",
     )
       .eq("restaurant_id", restaurant.id).eq("active", true).maybeSingle(),
     "program",
@@ -337,7 +337,9 @@ export async function buildQuote(
   let spendable = 0;
   if (program && userId) {
     account = must(
-      await db.from("loyalty_accounts").select("id, tier_id, loyalty_tiers(multiplier, position)")
+      await db.from("loyalty_accounts").select(
+        "id, tier_id, flagged_at, loyalty_tiers(multiplier, position)",
+      )
         .eq("program_id", program.id).eq("user_id", userId).maybeSingle(),
       "account",
     );
@@ -366,6 +368,8 @@ export async function buildQuote(
       notices.push("That reward isn't available here.");
     } else if (!userId) {
       notices.push("Sign in to use rewards.");
+    } else if (account?.flagged_at) {
+      notices.push("Rewards are paused on this account. Please contact the restaurant.");
     } else if (spendable < r.points_cost) {
       notices.push(`You need ${r.points_cost - spendable} more points for ${r.name}.`);
     } else if (
@@ -539,14 +543,42 @@ export async function buildQuote(
     taxCents: tax.taxCents,
     tipCents: tip,
   });
-  const points = program && userId
-    ? pointsToEarn(
-      subtotal - discount,
-      Number(program.points_per_dollar),
-      multiplier,
-      program.min_order_to_earn_cents,
-    )
-    : 0;
+  let points = 0;
+  if (program && userId) {
+    const events = must(
+      await db.from("loyalty_bonus_events").select("kind, multiplier, item_id, points")
+        .eq("program_id", program.id).eq("active", true)
+        .lte("starts_at", at.toISOString()).gt("ends_at", at.toISOString()),
+      "bonus events",
+    ) as any[];
+    let earnedToday = 0;
+    if (account && program.earn_cap_per_day > 0) {
+      const since = new Date(now.getTime() - 86_400_000).toISOString();
+      const rows = must(
+        await db.from("loyalty_ledger").select("points").eq("account_id", account.id)
+          .eq("type", "earn_pending").gte("created_at", since),
+        "earned today",
+      ) as { points: number }[];
+      earnedToday = rows.reduce((s, r) => s + r.points, 0);
+    }
+    const earn = loyaltyEarn({
+      subtotalAfterDiscount: subtotal - discount,
+      pointsPerDollar: Number(program.points_per_dollar),
+      tierMultiplier: multiplier,
+      minOrderToEarnCents: program.min_order_to_earn_cents,
+      lines: priced.map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
+      events: events.map((e) => ({
+        kind: e.kind,
+        multiplier: Number(e.multiplier),
+        itemId: e.item_id,
+        points: e.points,
+      })),
+      capPerDay: program.earn_cap_per_day,
+      earnedToday,
+    });
+    points = earn.points;
+    if (earn.capped) notices.push("You've reached today's points limit here.");
+  }
 
   // ---- ETA
   const prep = loc.default_prep_minutes + loc.busy_extra_minutes;
