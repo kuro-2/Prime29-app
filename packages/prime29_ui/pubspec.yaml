@@ -9,12 +9,13 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  cached_network_image: ^4.1.1
   cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
-  phosphor_flutter: ^2.1.0
 dev_dependencies:
+  alchemist: ^0.15.0
   flutter_test:
     sdk: flutter
 
@@ -29,3 +30,9 @@ flutter:
     - family: GeistMono
       fonts:
         - asset: assets/fonts/GeistMono.ttf
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf

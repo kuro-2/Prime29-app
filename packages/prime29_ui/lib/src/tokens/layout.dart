@@ -129,8 +129,7 @@ class Prime29Elevation extends ThemeExtension<Prime29Elevation> {
       Prime29Elevation(shadowColor: shadowColor ?? this.shadowColor);
 
   @override
-  Prime29Elevation lerp(Prime29Elevation? other, double t) =>
-      other == null
+  Prime29Elevation lerp(Prime29Elevation? other, double t) => other == null
       ? this
       : Prime29Elevation(
           shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,

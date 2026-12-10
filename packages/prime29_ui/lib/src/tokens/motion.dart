@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -80,17 +82,17 @@ bool reduceMotionOf(BuildContext context) =>
 /// system haptics setting.
 abstract final class Prime29Haptics {
   /// Chip / segment change.
-  static Future<void> selection() => HapticFeedback.selectionClick();
+  static void selection() => unawaited(HapticFeedback.selectionClick());
 
   /// Add / increase quantity.
-  static Future<void> light() => HapticFeedback.lightImpact();
+  static void light() => unawaited(HapticFeedback.lightImpact());
 
   /// Add to cart, place order.
-  static Future<void> medium() => HapticFeedback.mediumImpact();
+  static void medium() => unawaited(HapticFeedback.mediumImpact());
 
   /// Order confirmed, reward unlocked.
-  static Future<void> success() => HapticFeedback.heavyImpact();
+  static void success() => unawaited(HapticFeedback.heavyImpact());
 
   /// Validation error.
-  static Future<void> warning() => HapticFeedback.vibrate();
+  static void warning() => unawaited(HapticFeedback.vibrate());
 }
