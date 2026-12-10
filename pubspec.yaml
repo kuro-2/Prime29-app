@@ -1,0 +1,15 @@
+name: prime29_workspace
+description: Prime29 monorepo (pub workspace root).
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+
+workspace:
+  - apps/customer
+  - apps/merchant
+  - packages/prime29_core
+  - packages/prime29_data
+  - packages/prime29_ui
+dev_dependencies:
+  very_good_analysis: ^11.1.0

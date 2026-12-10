@@ -35,3 +35,7 @@ coverage/
 *.iml
 .DS_Store
 Thumbs.db
+
+# --- pub workspace ---
+pubspec_overrides.yaml
+*.iml
