@@ -3,6 +3,7 @@
 import { env, json } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { autoAcceptIfEnabled } from "../_shared/auto_accept.ts";
+import { pushNowIfToast } from "../_shared/toast/worker.ts";
 import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
 import { cryptoProvider, type Stripe, stripe } from "../_shared/stripe.ts";
 
@@ -46,7 +47,10 @@ async function handle(event: Stripe.Event) {
         p_payment_intent: pi.id,
       });
       if (error) throw error;
-      if (placed === true) await autoAcceptIfEnabled(db, orderId);
+      if (placed === true) {
+        await autoAcceptIfEnabled(db, orderId);
+        await pushNowIfToast(db, orderId);
+      }
       // Record the sale with Stripe Tax for filing (best effort, idempotent by reference).
       const { data: order } = await db.from("orders").select("tax_calculation_id, short_code")
         .eq("id", orderId).maybeSingle();

@@ -604,6 +604,52 @@ class MerchantRepository {
   Future<Result<void>> requestCourier(String orderId) =>
       guard(() => _invoke('delivery_dispatch', {'order_id': orderId}));
 
+  // ------------------------------------------------------------ Toast (P7.5)
+
+  /// Link, mapping, failed jobs and counts for the health panel (managers).
+  Future<Result<ToastHealth?>> toastHealth(String locationId) =>
+      guard(() async {
+        final res = await _db.rpc<dynamic>(
+          'toast_health',
+          params: {'p_location': locationId},
+        );
+        return res == null
+            ? null
+            : ToastHealth.fromJson((res as Map).cast<String, dynamic>());
+      });
+
+  /// Calls the toast_connect function (link, config, map, status, unlink).
+  Future<Result<Map<String, dynamic>>> toastConnect(
+    String action,
+    String locationId, [
+    Map<String, Object?> extra = const {},
+  ]) => guard(
+    () => _invoke('toast_connect', {
+      'action': action,
+      'location_id': locationId,
+      ...extra,
+    }),
+  );
+
+  /// Imports the Toast menu and stock now.
+  Future<Result<Map<String, dynamic>>> syncToastMenu(String locationId) =>
+      guard(() => _invoke('toast_menu_sync', {'location_id': locationId}));
+
+  /// Runs the Toast outbox now (after a retry).
+  Future<Result<void>> pushToastNow(String locationId) =>
+      guard(() => _invoke('toast_order_push', {'location_id': locationId}));
+
+  Future<Result<void>> retryPosSync(String orderId) => guard(
+    () => _db.rpc<void>('retry_pos_sync', params: {'p_order': orderId}),
+  );
+
+  Future<Result<void>> markPosEnteredManually(String orderId) => guard(
+    () => _db.rpc<void>(
+      'mark_pos_entered_manually',
+      params: {'p_order': orderId},
+    ),
+  );
+
   Future<Map<String, dynamic>> _invoke(
     String fn,
     Map<String, Object?> body,
@@ -674,4 +720,79 @@ class PromotionStats {
   final int redemptions;
   final int discountCents;
   final int revenueCents;
+}
+
+/// A Toast job that needs attention.
+class PosJobIssue {
+  const new({
+    required this.orderId,
+    required this.shortCode,
+    required this.kind,
+    required this.dead,
+    required this.attempts,
+    required this.error,
+    required this.at,
+  });
+
+  final String orderId;
+  final String shortCode;
+  final String kind;
+
+  /// Retries are used up: someone has to act.
+  final bool dead;
+  final int attempts;
+  final String? error;
+  final DateTime? at;
+}
+
+/// The Toast health panel's data (toast_health()).
+class ToastHealth {
+  const new({
+    required this.posProvider,
+    required this.kitchenSource,
+    required this.link,
+    required this.issues,
+    required this.pendingJobs,
+    required this.mappedItems,
+    required this.lastReconcile,
+  });
+
+  factory fromJson(Map<String, dynamic> j) => ToastHealth(
+    posProvider: j['pos_provider'] as String? ?? 'none',
+    kitchenSource: j['kitchen_source'] as String? ?? 'prime29',
+    link: (j['link'] as Map?)?.cast<String, dynamic>(),
+    issues: [
+      for (final r
+          in (j['failed_jobs'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
+        PosJobIssue(
+          orderId: r['order_id'] as String,
+          shortCode: r['short_code'] as String? ?? '',
+          kind: r['kind'] as String,
+          dead: r['status'] == 'dead',
+          attempts: (r['attempts'] as num? ?? 0).toInt(),
+          error: r['error'] as String?,
+          at: DateTime.tryParse(r['at'] as String? ?? '')?.toLocal(),
+        ),
+    ],
+    pendingJobs: (j['pending_jobs'] as num? ?? 0).toInt(),
+    mappedItems: (j['mapped_items'] as num? ?? 0).toInt(),
+    lastReconcile: (j['last_reconcile'] as Map?)?.cast<String, dynamic>(),
+  );
+
+  final String posProvider;
+  final String kitchenSource;
+
+  /// toast_location_links row (null = not linked).
+  final Map<String, dynamic>? link;
+  final List<PosJobIssue> issues;
+  final int pendingJobs;
+  final int mappedItems;
+  final Map<String, dynamic>? lastReconcile;
+
+  bool get linked => link != null;
+  String get status => link?['status'] as String? ?? 'none';
+  String? get lastError => link?['last_error'] as String?;
+  DateTime? at(String key) =>
+      DateTime.tryParse(link?[key] as String? ?? '')?.toLocal();
 }

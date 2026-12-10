@@ -184,6 +184,37 @@ export function render(
           body: "It wasn't accepted in time. The guest was refunded.",
         },
       };
+    case "merchant_pos_sync_failed": {
+      const why = String(extra.error ?? "Toast didn't accept it.");
+      const text =
+        `Order #${o.shortCode} (${usd(o.totalCents)}) didn't reach Toast after several tries. ` +
+        `It is still on your Prime29 order board. Open the merchant app to retry, or ring it in on ` +
+        `the POS and mark it entered manually.\n\nLast error: ${why}`;
+      return {
+        push: {
+          title: `Order #${o.shortCode} didn't reach Toast`,
+          body: "Open the order to retry, or enter it on the POS.",
+          urgent: true,
+        },
+        email: {
+          subject: `Action needed: order #${o.shortCode} didn't reach Toast`,
+          html: `<p>${esc(text).replace(/\n/g, "<br>")}</p>`,
+          text,
+        },
+      };
+    }
+    case "merchant_pos_totals_mismatch":
+      return {
+        email: {
+          subject: `Toast total differs for order #${o.shortCode}`,
+          html: `<p>Prime29 charged ${usd(Number(extra.charged ?? 0))}; Toast shows ${
+            usd(Number(extra.toast ?? 0))
+          }. Check prices and fee mapping for ${esc(r)}.</p>`,
+          text: `Prime29 charged ${usd(Number(extra.charged ?? 0))}; Toast shows ${
+            usd(Number(extra.toast ?? 0))
+          }. Check prices and fee mapping for ${r}.`,
+        },
+      };
     default:
       return {};
   }

@@ -8,6 +8,7 @@ import { buildQuote, quoteInputSchema } from "../_shared/quote.ts";
 import { hashJson, signToken, verifyToken } from "../_shared/token.ts";
 import { stripe, stripeConfigured } from "../_shared/stripe.ts";
 import { autoAcceptIfEnabled } from "../_shared/auto_accept.ts";
+import { pushNowIfToast } from "../_shared/toast/worker.ts";
 import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
 
 registerDeliveryHooks();
@@ -159,6 +160,12 @@ Deno.serve(handler(async (req) => {
     "place_order_tx",
   ) as any;
 
+  if (quote.pricing_source === "toast") {
+    must(
+      await db.from("orders").update({ pricing_source: "toast" }).eq("id", placed.order_id),
+      "pricing",
+    );
+  }
   const order = {
     id: placed.order_id,
     short_code: placed.short_code,
@@ -184,6 +191,7 @@ Deno.serve(handler(async (req) => {
       "sim",
     );
     await autoAcceptIfEnabled(db, order.id);
+    await pushNowIfToast(db, order.id);
     return json({ order_id: order.id, short_code: order.short_code, payment: { simulated: true } });
   }
   if ((!internals.stripeAccountId || !internals.chargesEnabled) && isProd()) {

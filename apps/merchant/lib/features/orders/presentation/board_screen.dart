@@ -310,6 +310,10 @@ class TicketFor extends ConsumerWidget {
       hasNotes: Board.hasNotes(order),
       hasAllergy: Board.hasAllergy(order),
       isMember: order.loyaltyAccountId != null,
+      posBadge: switch (posBadge(order)) {
+        (:final ok, :final label) => PosSyncBadge(ok: ok, label: label),
+        null => null,
+      },
       selected: selected,
       onTap: onTap,
     );

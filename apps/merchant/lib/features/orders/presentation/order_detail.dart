@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
+import 'package:merchant/features/integrations/application/toast_controller.dart';
 import 'package:merchant/features/orders/application/board_providers.dart';
 import 'package:merchant/features/orders/domain/board.dart';
 import 'package:merchant/features/orders/presentation/order_dialogs.dart';
@@ -182,6 +183,27 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                   _Line(
                     icon: Prime29Icons.location,
                     text: _address(o.addressSnapshot!),
+                  ),
+                ],
+                if (o.posSyncStatus == 'failed') ...[
+                  SizedBox(height: s.s3),
+                  InfoBanner(
+                    tone: Tone.error,
+                    title: 'This order is not in Toast',
+                    message:
+                        'Ring it into Toast by hand, or retry from More → '
+                        'Toast POS.',
+                    actionLabel: 'Retry now',
+                    onAction: () async {
+                      final error = await ref
+                          .read(toastControllerProvider)
+                          .retry(o.id);
+                      if (!context.mounted) return;
+                      showPrime29Snackbar(
+                        context,
+                        error ?? 'Sending to Toast…',
+                      );
+                    },
                   ),
                 ],
                 if (o.deliveryStatus == 'failed' && o.status.isActive) ...[

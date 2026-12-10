@@ -162,3 +162,12 @@ String? courierLabel(Order o) {
     final other => '$provider: $other',
   };
 }
+
+/// Toast sync badge for a ticket: null when the store isn't on Toast.
+({bool ok, String label})? posBadge(Order o) => switch (o.posSyncStatus) {
+  'synced' || 'manual' => (ok: true, label: 'Toast'),
+  'pending' => (ok: true, label: 'Sending to Toast'),
+  'failed' => (ok: false, label: 'Not in Toast'),
+  'voided' => (ok: true, label: 'Voided in Toast'),
+  _ => null,
+};

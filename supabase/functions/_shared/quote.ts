@@ -23,6 +23,7 @@ import {
   type Totals,
 } from "./pricing.ts";
 import { calculateTax } from "./tax.ts";
+import { toastPrices } from "./toast/pricing.ts";
 import { must } from "./supabase.ts";
 
 const uuid = z.string().uuid();
@@ -103,7 +104,8 @@ export interface Quote {
   eta: { min: number; max: number };
   promised_at: string;
   scheduled_for: string | null;
-  tax_source: "stripe" | "estimate";
+  tax_source: "stripe" | "estimate" | "toast";
+  pricing_source: "internal" | "toast";
 }
 
 /** Server-only extras place_order needs (never sent to the client). */
@@ -494,8 +496,24 @@ export async function buildQuote(
   const taxAddress = mode === "delivery" && input.address
     ? input.address
     : { line1: loc.line1, city: loc.city, state: loc.state, zip: loc.zip };
+  // Toast-linked stores: Toast's tax so the app total equals the POS total.
+  const toast = loc.pos_provider === "toast"
+    ? await toastPrices(db, {
+      locationId: loc.id,
+      mode,
+      lines: priced,
+      address: mode === "delivery" ? (input.address ?? null) : null,
+      deliveryFeeCents: deliveryFee,
+      serviceFeeCents: fees.serviceFeeCents,
+      otherFeesCents: fees.smallOrderFeeCents + fees.packagingFeeCents,
+      promoDiscountCents: discounts.promoDiscountCents,
+      rewardDiscountCents: discounts.rewardDiscountCents,
+    })
+    : null;
   const tax = priced.length === 0
     ? { taxCents: 0, source: "estimate" as const, calculationId: null }
+    : toast
+    ? { taxCents: toast.taxCents, source: "toast" as const, calculationId: null }
     : await calculateTax({
       lines: priced,
       discountCents: discount,
@@ -582,6 +600,7 @@ export async function buildQuote(
     promised_at: promised.toISOString(),
     scheduled_for: scheduledFor,
     tax_source: tax.source,
+    pricing_source: toast ? "toast" : "internal",
   };
   return {
     quote,

@@ -417,3 +417,18 @@ verify_jwt = false
 # Called by DoorDash (Authorization header secret), not by users.
 [functions.delivery_webhook]
 verify_jwt = false
+
+[functions.toast_webhook]
+verify_jwt = false
+
+[functions.toast_order_push]
+verify_jwt = false
+
+[functions.toast_menu_sync]
+verify_jwt = false
+
+[functions.toast_stock_sync]
+verify_jwt = false
+
+[functions.toast_reconcile]
+verify_jwt = false

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
+import 'package:merchant/features/integrations/application/toast_controller.dart';
 import 'package:merchant/features/menu/application/menu_controller.dart';
 import 'package:merchant/features/menu/domain/menu_csv.dart';
 import 'package:merchant/features/menu/presentation/group_editor.dart';
@@ -71,6 +72,9 @@ class _Header extends ConsumerWidget {
     final c = context.tokens;
     final manager = canManage(ref.watch(effectiveRoleProvider));
     final menus = ref.watch(merchantMenusProvider).value;
+    // Names, prices and availability come from Toast for linked stores;
+    // edits to them are refused by the database (guard_toast_menu).
+    final toast = ref.watch(toastHealthProvider).value?.linked ?? false;
     return Padding(
       padding: EdgeInsets.fromLTRB(s.s4, s.s3, s.s4, s.s1),
       child: Row(
@@ -83,8 +87,23 @@ class _Header extends ConsumerWidget {
             color: c.basil,
             tint: c.basilTint,
           ),
+          if (toast) ...[
+            SizedBox(width: s.s2),
+            const PosSyncBadge(ok: true, label: 'Managed in Toast'),
+          ],
           const Spacer(),
-          if (manager) ...[
+          if (manager && toast)
+            QuietButton(
+              label: 'Sync from Toast',
+              onPressed: () async {
+                final r = await ref.read(toastControllerProvider).syncMenu();
+                ref.invalidate(merchantMenusProvider);
+                if (context.mounted) {
+                  showPrime29Snackbar(context, r.error ?? r.summary!);
+                }
+              },
+            )
+          else if (manager) ...[
             QuietButton(
               label: 'Import CSV',
               onPressed: () => unawaited(_import(context, ref)),

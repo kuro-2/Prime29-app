@@ -38,6 +38,10 @@ abstract class Order with _$Order {
 
     /// in_house, doordash or uber (set once a courier is requested).
     String? deliveryProvider,
+
+    /// Toast sync state: not_applicable, pending, synced, failed, voided,
+    /// manual (P7.5).
+    String? posSyncStatus,
     String? cancelReason,
     DateTime? arrivedAt,
     String? paymentStatus,
