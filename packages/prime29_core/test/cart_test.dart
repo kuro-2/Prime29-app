@@ -116,7 +116,7 @@ void main() {
           .toggle(_size, 'lg')
           .toggle(_crust, 'thin')
           .toggle(_toppings, 'pep')
-          .toggle(_toppings, 'mush', placement: Placement.left);
+          .toggle(_toppings, 'mush', placement: ToppingPlacement.left);
       // 1299 + 300 (large) + 0 (pep free) + 150 (mushrooms, half)
       expect(c.unitEstimateCents, 1749);
       expect(c.estimateFor(2), 3498);
@@ -138,8 +138,8 @@ void main() {
     test('placement changes keep selection', () {
       final c = ItemConfig.withDefaults(_pizza)
           .toggle(_toppings, 'oli')
-          .setPlacement('top', 'oli', Placement.right);
-      expect(c.placementOf('top', 'oli'), Placement.right);
+          .setPlacement('top', 'oli', ToppingPlacement.right);
+      expect(c.placementOf('top', 'oli'), ToppingPlacement.right);
     });
   });
 

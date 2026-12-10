@@ -2,7 +2,7 @@ import 'package:prime29_core/src/models/enums.dart';
 import 'package:prime29_core/src/models/menu.dart';
 
 /// Where a topping goes on a pizza.
-enum Placement {
+enum ToppingPlacement {
   whole,
   left,
   right;
@@ -16,10 +16,10 @@ enum Placement {
 
 /// One chosen modifier.
 class Selection {
-  const new(this.modifierId, {this.placement = Placement.whole});
+  const new(this.modifierId, {this.placement = ToppingPlacement.whole});
 
   final String modifierId;
-  final Placement placement;
+  final ToppingPlacement placement;
 }
 
 /// Why a modifier group is not satisfied yet.
@@ -66,7 +66,7 @@ class ItemConfig {
   bool isSelected(String groupId, String modifierId) =>
       selectedIn(groupId).any((s) => s.modifierId == modifierId);
 
-  Placement? placementOf(String groupId, String modifierId) {
+  ToppingPlacement? placementOf(String groupId, String modifierId) {
     for (final s in selectedIn(groupId)) {
       if (s.modifierId == modifierId) return s.placement;
     }
@@ -78,7 +78,7 @@ class ItemConfig {
   ItemConfig toggle(
     ModifierGroup group,
     String modifierId, {
-    Placement placement = Placement.whole,
+    ToppingPlacement placement = ToppingPlacement.whole,
   }) {
     final current = selectedIn(group.id);
     final List<Selection> next;
@@ -102,7 +102,7 @@ class ItemConfig {
   ItemConfig setPlacement(
     String groupId,
     String modifierId,
-    Placement placement,
+    ToppingPlacement placement,
   ) => ItemConfig(item, {
     ...selections,
     groupId: [
@@ -195,7 +195,9 @@ class ItemConfig {
               modifierId: m.id,
               name: m.name,
               priceCents: prices[m.id] ?? m.priceCents,
-              placement: g.allowPlacement ? s.placement : Placement.whole,
+              placement: g.allowPlacement
+                  ? s.placement
+                  : ToppingPlacement.whole,
             ),
     ];
   }
@@ -216,7 +218,7 @@ class ChosenModifier {
     required this.modifierId,
     required this.name,
     required this.priceCents,
-    this.placement = Placement.whole,
+    this.placement = ToppingPlacement.whole,
   });
 
   factory fromJson(Map<String, dynamic> j) => ChosenModifier(
@@ -225,8 +227,8 @@ class ChosenModifier {
     modifierId: j['modifier_id'] as String,
     name: j['name'] as String,
     priceCents: j['price_cents'] as int,
-    placement: Placement.values.byName(
-      (j['placement'] as String?) ?? Placement.whole.name,
+    placement: ToppingPlacement.values.byName(
+      (j['placement'] as String?) ?? ToppingPlacement.whole.name,
     ),
   );
 
@@ -235,7 +237,7 @@ class ChosenModifier {
   final String modifierId;
   final String name;
   final int priceCents;
-  final Placement placement;
+  final ToppingPlacement placement;
 
   Map<String, dynamic> toJson() => {
     'group_id': groupId,
@@ -247,5 +249,5 @@ class ChosenModifier {
   };
 
   String get label =>
-      placement == Placement.whole ? name : '${placement.label}: $name';
+      placement == ToppingPlacement.whole ? name : '${placement.label}: $name';
 }

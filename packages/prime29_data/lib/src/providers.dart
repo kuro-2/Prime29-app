@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
+import 'package:prime29_data/src/repositories/discovery_repository.dart';
+import 'package:prime29_data/src/repositories/places_client.dart';
 import 'package:prime29_data/src/repositories/restaurant_repository.dart';
 import 'package:prime29_data/src/supabase/supabase_bootstrap.dart';
 
@@ -10,3 +12,23 @@ final restaurantRepositoryProvider = Provider<RestaurantRepository>(
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(supabaseClientProvider)),
 );
+
+final discoveryRepositoryProvider = Provider<DiscoveryRepository>(
+  (ref) => DiscoveryRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Places client using the app's Maps key (unconfigured when empty).
+final placesClientProvider = Provider<PlacesClient>(
+  (ref) => PlacesClient(const String.fromEnvironment('GOOGLE_MAPS_API_KEY')),
+);
+
+/// Public URL for a `restaurant-media` storage path (or an absolute URL).
+String? mediaUrl(String? path, {int? width}) {
+  if (path == null || path.isEmpty) return null;
+  if (path.startsWith('http')) return path;
+  const base = String.fromEnvironment('SUPABASE_URL');
+  if (base.isEmpty) return null;
+  final w = width == null ? '' : '?width=$width&resize=cover';
+  final mode = width == null ? 'object' : 'render/image';
+  return '$base/storage/v1/$mode/public/restaurant-media/$path$w';
+}

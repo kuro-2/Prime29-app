@@ -54,6 +54,12 @@ sealed class Result<T> {
   };
 
   bool get isOk => this is Ok<T>;
+
+  /// The value, or throws the [AppFailure] (for providers / AsyncValue).
+  T get orThrow => switch (this) {
+    Ok<T>(:final value) => value,
+    Err<T>(:final failure) => throw failure,
+  };
 }
 
 final class Ok<T> extends Result<T> {

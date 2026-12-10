@@ -11,3 +11,4 @@ export 'src/models/order.dart';
 export 'src/models/restaurant.dart';
 export 'src/money/money.dart';
 export 'src/result/result.dart';
+export 'src/schedule/schedule.dart';

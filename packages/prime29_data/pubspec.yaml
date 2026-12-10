@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  http: ^1.6.0
   prime29_core: any
   supabase_flutter: ^2.18.4
 

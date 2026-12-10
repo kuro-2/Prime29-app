@@ -1,6 +1,7 @@
 import 'package:customer/app/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prime29_ui/prime29_ui.dart';
 
 class CustomerApp extends ConsumerWidget {
   const new({super.key});
@@ -10,6 +11,8 @@ class CustomerApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Prime29',
       debugShowCheckedModeBanner: false,
+      theme: Prime29Theme.light(),
+      darkTheme: Prime29Theme.dark(),
       routerConfig: ref.watch(routerProvider),
     );
   }

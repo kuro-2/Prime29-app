@@ -21,6 +21,8 @@ class FoodImage extends StatelessWidget {
 
   /// Name used for the placeholder initial.
   final String fallbackLabel;
+
+  /// Width / height; 0 or less fills the parent (e.g. a collapsing header).
   final double aspectRatio;
   final BorderRadius? borderRadius;
 
@@ -56,7 +58,9 @@ class FoodImage extends StatelessWidget {
           );
     image = ClipRRect(
       borderRadius: borderRadius ?? context.radius.rM,
-      child: AspectRatio(aspectRatio: aspectRatio, child: image),
+      child: aspectRatio <= 0
+          ? SizedBox.expand(child: image)
+          : AspectRatio(aspectRatio: aspectRatio, child: image),
     );
     if (heroTag != null) image = Hero(tag: heroTag!, child: image);
     return semanticLabel == null
