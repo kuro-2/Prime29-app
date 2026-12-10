@@ -1,0 +1,182 @@
+# Codemagic: cloud builds for Prime29.
+# Every push to `main` builds iOS (→ TestFlight) and Android (→ Play internal
+# testing) for both apps.
+#
+# One-time setup in the Codemagic UI (never commit these values):
+#   • Teams → Integrations → App Store Connect: add the API key (.p8) and name it
+#     "Prime29 ASC".
+#   • Teams → Code signing identities → iOS: let Codemagic fetch/create signing
+#     for com.prime29.customer and com.prime29.merchant.
+#   • Teams → Code signing identities → Android keystores: upload the upload
+#     keystore with reference name "prime29_upload".
+#   • Environment variable groups:
+#       prime29_env   APP_ENV, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+#                     STRIPE_PUBLISHABLE_KEY, GOOGLE_MAPS_API_KEY, SENTRY_DSN,
+#                     POSTHOG_KEY  (public, client-safe values only)
+#       google_play   GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (secure)
+
+definitions:
+  triggering: &push_main
+    events: [push]
+    branch_patterns:
+      - pattern: main
+        include: true
+    cancel_previous_builds: true
+
+  scripts:
+    - &write_env
+      name: Write env/ci.json from the prime29_env group
+      script: |
+        cat > env/ci.json <<EOF
+        {
+          "APP_ENV": "${APP_ENV:-staging}",
+          "SUPABASE_URL": "${SUPABASE_URL}",
+          "SUPABASE_PUBLISHABLE_KEY": "${SUPABASE_PUBLISHABLE_KEY}",
+          "STRIPE_PUBLISHABLE_KEY": "${STRIPE_PUBLISHABLE_KEY}",
+          "GOOGLE_MAPS_API_KEY": "${GOOGLE_MAPS_API_KEY}",
+          "SENTRY_DSN": "${SENTRY_DSN}",
+          "POSTHOG_KEY": "${POSTHOG_KEY}"
+        }
+        EOF
+    - &pub_get
+      name: Install dependencies (pub workspace)
+      script: flutter pub get
+    - &codegen
+      name: Code generation
+      script: |
+        for app in apps/customer apps/merchant; do
+          (cd "$app" && dart run build_runner build -d)
+        done
+    - &tests
+      name: Analyze and test
+      script: |
+        flutter analyze
+        for pkg in packages/prime29_core packages/prime29_data packages/prime29_ui apps/customer apps/merchant; do
+          (cd "$pkg" && flutter test)
+        done
+    - &ios_signing
+      name: Use iOS signing profiles
+      script: xcode-project use-profiles
+
+  ios_env: &ios_env
+    flutter: stable
+    xcode: latest
+    cocoapods: default
+    groups: [prime29_env]
+
+  android_env: &android_env
+    flutter: stable
+    groups: [prime29_env, google_play]
+    android_signing: [prime29_upload]
+
+workflows:
+  ios-customer:
+    name: iOS · Customer → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Prime29 ASC
+    environment:
+      <<: *ios_env
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.prime29.customer
+    triggering: *push_main
+    scripts:
+      - *write_env
+      - *pub_get
+      - *codegen
+      - *tests
+      - *ios_signing
+      - name: Build IPA
+        script: |
+          cd apps/customer
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define-from-file=../../env/ci.json
+    artifacts:
+      - apps/customer/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  ios-merchant:
+    name: iOS · Merchant (iPad) → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Prime29 ASC
+    environment:
+      <<: *ios_env
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.prime29.merchant
+    triggering: *push_main
+    scripts:
+      - *write_env
+      - *pub_get
+      - *codegen
+      - *ios_signing
+      - name: Build IPA
+        script: |
+          cd apps/merchant
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define-from-file=../../env/ci.json
+    artifacts:
+      - apps/merchant/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-customer:
+    name: Android · Customer → Play internal
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment: *android_env
+    triggering: *push_main
+    scripts:
+      - *write_env
+      - *pub_get
+      - *codegen
+      - name: Build App Bundle
+        script: |
+          cd apps/customer
+          flutter build appbundle --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define-from-file=../../env/ci.json
+    artifacts:
+      - apps/customer/build/app/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+
+  android-merchant:
+    name: Android · Merchant → Play internal
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment: *android_env
+    triggering: *push_main
+    scripts:
+      - *write_env
+      - *pub_get
+      - *codegen
+      - name: Build App Bundle
+        script: |
+          cd apps/merchant
+          flutter build appbundle --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define-from-file=../../env/ci.json
+    artifacts:
+      - apps/merchant/build/app/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true

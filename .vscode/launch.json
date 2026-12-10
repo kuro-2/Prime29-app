@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Customer (dev)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/customer",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=../../env/dev.json"]
+    },
+    {
+      "name": "Merchant (dev, Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/merchant",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": ["--dart-define-from-file=../../env/dev.json"]
+    },
+    {
+      "name": "Merchant (dev, tablet emulator)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/merchant",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=../../env/dev.json"]
+    }
+  ]
+}
