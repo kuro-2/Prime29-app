@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:merchant/app/session.dart';
 import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_data/prime29_data.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Loads config from `--dart-define-from-file`, starts Supabase and Sentry
 /// (each only when configured) and runs the app inside a [ProviderScope].
@@ -10,9 +12,13 @@ Future<void> bootstrap(Widget Function() builder) async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
   await initSupabase(config);
+  final prefs = await SharedPreferences.getInstance();
 
   Widget root() => ProviderScope(
-    overrides: [appConfigProvider.overrideWithValue(config)],
+    overrides: [
+      appConfigProvider.overrideWithValue(config),
+      prefsProvider.overrideWithValue(prefs),
+    ],
     child: builder(),
   );
 

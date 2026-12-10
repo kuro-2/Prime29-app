@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_data/src/supabase/failures.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -55,7 +57,46 @@ class RestaurantRepository {
         .eq('location_id', locationId);
     return menusFromRows(menus, overrides);
   });
+
+  /// Emits when the menu, this store's overrides (86, prices) or its
+  /// pause/busy state change, so the page refreshes live (PRD §5.4).
+  Stream<void> liveChanges({
+    required String restaurantId,
+    required String locationId,
+  }) {
+    final controller = StreamController<void>.broadcast();
+    final channel = _db.channel('menu-live:$locationId');
+    void on(String table, String column, String value) =>
+        channel.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: table,
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: column,
+            value: value,
+          ),
+          callback: (_) => controller.add(null),
+        );
+    on('items', 'restaurant_id', restaurantId);
+    on('item_location_overrides', 'location_id', locationId);
+    on('locations', 'id', locationId);
+    channel.subscribe();
+    controller.onCancel = () => _db.removeChannel(channel);
+    return controller.stream;
+  }
 }
+
+/// Postgres `infinity` ("sold out until turned back on") as a far-future
+/// timestamp Dart can parse; `-infinity` means not sold out.
+Object? soldOutValue(Object? v) => switch (v) {
+  'infinity' => soldOutIndefinitely.toIso8601String(),
+  '-infinity' => null,
+  _ => v,
+};
+
+/// What "sold out indefinitely" is stored and shown as.
+final soldOutIndefinitely = DateTime.utc(2999, 12, 31);
 
 /// Pure reshaping of PostgREST rows into [Menu]s (unit-tested).
 ///
@@ -85,7 +126,13 @@ List<Menu> menusFromRows(
                               as List?) ??
                           const [])
                       .cast<Map<String, dynamic>>()
-                      .where((m) => includeAll || m['active'] != false),
+                      .where((m) => includeAll || m['active'] != false)
+                      .map(
+                        (m) => {
+                          ...m,
+                          'sold_out_until': soldOutValue(m['sold_out_until']),
+                        },
+                      ),
                 ]..sort(
                   (a, b) =>
                       (a['position'] as int).compareTo(b['position'] as int),
@@ -96,7 +143,7 @@ List<Menu> menusFromRows(
     return MenuItem.fromJson({
       ...Map.of(raw)..remove('item_modifier_groups'),
       'location_price_cents': ?o?['price_cents'],
-      'sold_out_until': ?o?['sold_out_until'],
+      'sold_out_until': ?soldOutValue(o?['sold_out_until']),
       'hidden': o?['hidden'] ?? false,
     }).copyWith(modifierGroups: groups);
   }

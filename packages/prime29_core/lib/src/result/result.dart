@@ -53,6 +53,12 @@ sealed class Result<T> {
     Err<T>() => null,
   };
 
+  /// The failure, or null on success.
+  AppFailure? get failureOrNull => switch (this) {
+    Ok<T>() => null,
+    Err<T>(:final failure) => failure,
+  };
+
   bool get isOk => this is Ok<T>;
 
   /// The value, or throws the [AppFailure] (for providers / AsyncValue).

@@ -38,6 +38,13 @@ abstract class Order with _$Order {
     Map<String, dynamic>? addressSnapshot,
     Map<String, dynamic>? curbsideDetails,
     Map<String, dynamic>? driverSnapshot,
+    Map<String, dynamic>? customerSnapshot,
+
+    /// Minutes the store quoted when accepting.
+    int? prepMinutes,
+
+    /// Set when the guest is a loyalty member of this restaurant.
+    String? loyaltyAccountId,
     @Default(<OrderItem>[]) List<OrderItem> orderItems,
   }) = _Order;
 

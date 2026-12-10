@@ -133,4 +133,18 @@ void main() {
     ]);
     expect(pep.hasVariablePrice, isTrue);
   });
+
+  test('Postgres infinity (sold out until turned back on) parses', () {
+    final m = menusFromRows(menuRows, [
+      {'item_id': 'soda', 'hidden': false, 'sold_out_until': 'infinity'},
+    ], includeAll: true);
+    final soda = m[1].categories[1].items.single;
+    expect(soda.isSoldOut(DateTime.utc(2100)), isTrue);
+    expect(soldOutValue('-infinity'), isNull);
+  });
+
+  test('includeAll keeps inactive and hidden items for the editor', () {
+    final all = menusFromRows(menuRows, overrides, includeAll: true);
+    expect(all[1].categories[0].items.length, greaterThan(2));
+  });
 }

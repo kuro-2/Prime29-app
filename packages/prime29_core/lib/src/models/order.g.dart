@@ -49,6 +49,9 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   addressSnapshot: json['address_snapshot'] as Map<String, dynamic>?,
   curbsideDetails: json['curbside_details'] as Map<String, dynamic>?,
   driverSnapshot: json['driver_snapshot'] as Map<String, dynamic>?,
+  customerSnapshot: json['customer_snapshot'] as Map<String, dynamic>?,
+  prepMinutes: (json['prep_minutes'] as num?)?.toInt(),
+  loyaltyAccountId: json['loyalty_account_id'] as String?,
   orderItems:
       (json['order_items'] as List<dynamic>?)
           ?.map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
@@ -87,6 +90,9 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'address_snapshot': ?instance.addressSnapshot,
   'curbside_details': ?instance.curbsideDetails,
   'driver_snapshot': ?instance.driverSnapshot,
+  'customer_snapshot': ?instance.customerSnapshot,
+  'prep_minutes': ?instance.prepMinutes,
+  'loyalty_account_id': ?instance.loyaltyAccountId,
   'order_items': instance.orderItems.map((e) => e.toJson()).toList(),
 };
 

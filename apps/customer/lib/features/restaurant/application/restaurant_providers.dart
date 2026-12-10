@@ -211,6 +211,13 @@ Future<RestaurantPageData> restaurantPage(Ref ref, String slug) async {
                 ))
                 .first);
 
+  // Menu edits, sold-out changes and pause/busy show up live.
+  final live = ref
+      .watch(restaurantRepositoryProvider)
+      .liveChanges(restaurantId: restaurant.id, locationId: location.id)
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(live.cancel);
+
   final results = await Future.wait([
     ref
         .watch(restaurantRepositoryProvider)

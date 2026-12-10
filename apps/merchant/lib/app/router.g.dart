@@ -6,19 +6,147 @@ part of 'router.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$homeRoute];
+List<RouteBase> get $appRoutes => [
+  $signInRoute,
+  $setupRoute,
+  $merchantShellRoute,
+];
 
-RouteBase get $homeRoute => GoRouteData.$route(
-  path: '/',
+RouteBase get $signInRoute => GoRouteData.$route(
+  path: '/sign-in',
   hasOverriddenOnExit: false,
-  factory: $HomeRoute._fromState,
+  factory: $SignInRoute._fromState,
 );
 
-mixin $HomeRoute on GoRouteData {
-  static HomeRoute _fromState(GoRouterState state) => const HomeRoute();
+mixin $SignInRoute on GoRouteData {
+  static SignInRoute _fromState(GoRouterState state) => const SignInRoute();
 
   @override
-  String get location => GoRouteData.$location('/');
+  String get location => GoRouteData.$location('/sign-in');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $setupRoute => GoRouteData.$route(
+  path: '/setup',
+  hasOverriddenOnExit: false,
+  factory: $SetupRoute._fromState,
+);
+
+mixin $SetupRoute on GoRouteData {
+  static SetupRoute _fromState(GoRouterState state) => const SetupRoute();
+
+  @override
+  String get location => GoRouteData.$location('/setup');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $merchantShellRoute => StatefulShellRouteData.$route(
+  factory: $MerchantShellRouteExtension._fromState,
+  branches: [
+    StatefulShellBranchData.$branch(
+      routes: [
+        GoRouteData.$route(
+          path: '/orders',
+          hasOverriddenOnExit: false,
+          factory: $OrdersRoute._fromState,
+        ),
+      ],
+    ),
+    StatefulShellBranchData.$branch(
+      routes: [
+        GoRouteData.$route(
+          path: '/menu',
+          hasOverriddenOnExit: false,
+          factory: $MenuRoute._fromState,
+        ),
+      ],
+    ),
+    StatefulShellBranchData.$branch(
+      routes: [
+        GoRouteData.$route(
+          path: '/more',
+          hasOverriddenOnExit: false,
+          factory: $MoreRoute._fromState,
+        ),
+      ],
+    ),
+  ],
+);
+
+extension $MerchantShellRouteExtension on MerchantShellRoute {
+  static MerchantShellRoute _fromState(GoRouterState state) =>
+      const MerchantShellRoute();
+}
+
+mixin $OrdersRoute on GoRouteData {
+  static OrdersRoute _fromState(GoRouterState state) => const OrdersRoute();
+
+  @override
+  String get location => GoRouteData.$location('/orders');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $MenuRoute on GoRouteData {
+  static MenuRoute _fromState(GoRouterState state) => const MenuRoute();
+
+  @override
+  String get location => GoRouteData.$location('/menu');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $MoreRoute on GoRouteData {
+  static MoreRoute _fromState(GoRouterState state) => const MoreRoute();
+
+  @override
+  String get location => GoRouteData.$location('/more');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -53,7 +181,7 @@ final class RouterProvider
         argument: null,
         retry: null,
         name: r'routerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -80,4 +208,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'70a289957225cf9c3dcbc01d35e862e165901fa0';
+String _$routerHash() => r'af9163e995b965b686f6a6e6aa32f3484b7d5f24';

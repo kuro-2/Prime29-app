@@ -102,6 +102,12 @@ fakeRepos() {
     ),
   ).thenAnswer((_) async => const Ok([menu]));
   when(
+    () => restaurants.liveChanges(
+      restaurantId: any(named: 'restaurantId'),
+      locationId: any(named: 'locationId'),
+    ),
+  ).thenAnswer((_) => const Stream.empty());
+  when(
     () => discovery.discover(
       lat: any(named: 'lat'),
       lng: any(named: 'lng'),
