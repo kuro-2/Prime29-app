@@ -1,4 +1,5 @@
 import 'package:customer/app/providers.dart';
+import 'package:customer/features/checkout/application/payment_gateway.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_core/prime29_core.dart';
@@ -12,6 +13,7 @@ Future<void> bootstrap(Widget Function() builder) async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
   await initSupabase(config);
+  await initStripe(config);
   final prefs = await SharedPreferences.getInstance();
 
   Widget root() => ProviderScope(

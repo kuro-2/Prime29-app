@@ -3,6 +3,7 @@ library;
 
 export 'src/providers.dart';
 export 'src/repositories/auth_repository.dart';
+export 'src/repositories/checkout_repository.dart';
 export 'src/repositories/discovery_repository.dart';
 export 'src/repositories/places_client.dart';
 export 'src/repositories/restaurant_repository.dart';

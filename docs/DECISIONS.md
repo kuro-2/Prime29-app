@@ -37,3 +37,23 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Seed users** (`*@prime29.test`, password in `supabase/seed.sql`) exist only for local/dev testing. Item photos are storage paths in `restaurant-media`; real photography is still to be uploaded.
 - **Hosted seeding** is not run automatically (SETUP rule: ask first). Migrations are pushed with `supabase db push`.
 - **Local stack workaround:** Supabase CLI 3.6 pins `postgrest:v17.1`, which no registry has yet. Locally, `postgrest/postgrest:v16.8` is tagged under that name. Tests run with `supabase start -x postgrest,studio,logflare,vector,imgproxy,supavisor,edge-runtime,postgres-meta --ignore-health-check`, then `supabase test db`. `[inbucket]` in config.toml was renamed `[local_smtp]` for CLI 3.x.
+
+## P3 — Customer browse & cart
+
+- **No Maps key → demo addresses.** Without `GOOGLE_MAPS_API_KEY` the address sheet offers three demo addresses (Hoboken, Brooklyn, Austin) and "Use my location" snaps to the nearest one, so every screen runs on seed data.
+- **Client totals are estimates only.** The cart shows item estimates and "Fees & estimated tax — At checkout"; the real numbers come from `quote_order`.
+- **Google sign-in client IDs** are dart-defines (`GOOGLE_IOS_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`); the button hides when they are missing.
+- **Home header** is a pinned `SliverPersistentHeader` that collapses to a compact row, so it never overflows at large text sizes.
+
+## P4 — Pricing, checkout & payments
+
+- **Quote token.** `quote_order` signs `{hash(input), user, total}` with HMAC-SHA256 (`QUOTE_SIGNING_SECRET`, falling back to the service-role key) for 5 minutes. `place_order` re-prices; if the total moved or the token expired it returns 409 with the new quote and the app shows a "Your total changed" dialog.
+- **One promo per order.** The entered code wins if valid, else the best automatic offer. A reward stacks with a promo only when `loyalty_programs.stack_with_promos`; otherwise the reward (an explicit choice) wins.
+- **Tax.** Stripe Tax when `STRIPE_SECRET_KEY` is set; otherwise (and if Stripe Tax errors) a per-state estimate, stored as `orders.tax_source = 'estimate'` and labelled "Estimated tax". Orders are never blocked on the tax service.
+- **Money flow.** Destination charge on the restaurant's Express account. `application_fee = commission on food after discounts + service fee + tax` (platform remits tax as marketplace facilitator) `+ delivery fee and tip` for third-party couriers (the platform pays them). In-house delivery and pickup tips go to the restaurant in full.
+- **Dev payments.** With no Stripe key and `APP_ENV != prod`, `place_order` marks the order paid as a simulated payment (`orders.simulated_payment = true`) so the whole flow runs end to end. In prod it refuses with a friendly message.
+- **Failed payments.** A declined card can be retried inside PaymentSheet, so only `payment_intent.canceled` fails the order and releases the reserved reward points.
+- **Loyalty enrolment** happens on the first order at a restaurant. Earned points are `earn_pending` until the order completes (P5/P8).
+- **Receipt email** is queued in `notifications_outbox` (`template = 'receipt'`) by `mark_order_paid`; the sender runs in P5.
+- **Pay at store** is not offered in v1 checkout.
+- **Android** uses `FlutterFragmentActivity` and MaterialComponents themes, as `flutter_stripe` requires.

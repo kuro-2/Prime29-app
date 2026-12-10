@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
+import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
 import 'package:prime29_data/src/repositories/places_client.dart';
 import 'package:prime29_data/src/repositories/restaurant_repository.dart';
@@ -32,3 +33,7 @@ String? mediaUrl(String? path, {int? width}) {
   final mode = width == null ? 'object' : 'render/image';
   return '$base/storage/v1/$mode/public/restaurant-media/$path$w';
 }
+
+final checkoutRepositoryProvider = Provider<CheckoutRepository>(
+  (ref) => CheckoutRepository(ref.watch(supabaseClientProvider)),
+);

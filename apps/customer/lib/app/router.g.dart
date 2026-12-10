@@ -12,6 +12,7 @@ List<RouteBase> get $appRoutes => [
   $restaurantRoute,
   $cartRoute,
   $checkoutRoute,
+  $orderRoute,
   $signInRoute,
   $accountRoute,
 ];
@@ -253,6 +254,66 @@ mixin $CheckoutRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $orderRoute => GoRouteData.$route(
+  path: '/order/:id',
+  hasOverriddenOnExit: false,
+  factory: $OrderRoute._fromState,
+);
+
+mixin $OrderRoute on GoRouteData {
+  static OrderRoute _fromState(GoRouterState state) => OrderRoute(
+    id: state.pathParameters['id']!,
+    placed:
+        _$convertMapValue(
+          'placed',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  OrderRoute get _self => this as OrderRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/order/${Uri.encodeComponent(_self.id)}',
+    queryParams: {if (_self.placed != false) 'placed': _self.placed.toString()},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }
 
 RouteBase get $signInRoute => GoRouteData.$route(

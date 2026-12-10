@@ -6,6 +6,7 @@ import 'package:customer/features/checkout/presentation/checkout_screen.dart';
 import 'package:customer/features/home/presentation/home_screen.dart';
 import 'package:customer/features/location/application/fulfillment_controller.dart';
 import 'package:customer/features/location/presentation/welcome_screen.dart';
+import 'package:customer/features/orders/presentation/order_screen.dart';
 import 'package:customer/features/orders/presentation/orders_screen.dart';
 import 'package:customer/features/restaurant/presentation/restaurant_screen.dart';
 import 'package:customer/features/rewards/presentation/rewards_screen.dart';
@@ -139,6 +140,21 @@ class CheckoutRoute extends GoRouteData with $CheckoutRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       const CheckoutScreen();
+}
+
+/// One order: confirmation and live tracking.
+@TypedGoRoute<OrderRoute>(path: '/order/:id')
+class OrderRoute extends GoRouteData with $OrderRoute {
+  const new({required this.id, this.placed = false});
+
+  final String id;
+
+  /// True right after checkout (plays the confirmation moment).
+  final bool placed;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      OrderScreen(orderId: id, justPlaced: placed);
 }
 
 /// Sign in; returns `true` to the caller on success.

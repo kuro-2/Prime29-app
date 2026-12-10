@@ -1,5 +1,6 @@
 package com.prime29.customer
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity is required by flutter_stripe (PaymentSheet, Google Pay).
+class MainActivity : FlutterFragmentActivity()
