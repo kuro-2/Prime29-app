@@ -1,6 +1,8 @@
 /// Prime29 domain: models, money, config, results.
 library;
 
+export 'src/cart/cart.dart';
+export 'src/cart/item_config.dart';
 export 'src/config/app_config.dart';
 export 'src/models/account.dart';
 export 'src/models/enums.dart';
