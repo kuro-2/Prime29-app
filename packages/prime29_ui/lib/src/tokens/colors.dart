@@ -1,7 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens from DESIGN.md §1. Feature code reads these through
+/// Colour tokens (DESIGN.md §1, the "Pip" QSR system: mostly white, generous
+/// space, soft shadows, one strong colour). Feature code reads these through
 /// `context.tokens` and never hard-codes a colour.
+///
+/// Design-system names map onto the long-standing token names so every
+/// screen picks the new look up automatically:
+///
+/// | design      | token                         |
+/// |-------------|-------------------------------|
+/// | ground      | `paper`                       |
+/// | surface     | `surface`                     |
+/// | blush       | `blush` (= `surfaceSunken`, `tomatoTint`) |
+/// | ink / muted | `ink` / `inkMuted`            |
+/// | line        | `line`                        |
+/// | magenta     | `magenta` (= `tomato`)        |
+/// | accent      | `accent` (magenta text/icons) |
+/// | plum        | `plum` + `onPlum`             |
+/// | success     | `basil` (= `success`)         |
 @immutable
 class Prime29Colors extends ThemeExtension<Prime29Colors> {
   const new({
@@ -17,8 +33,12 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
     required this.tomatoPressed,
     required this.tomatoTint,
     required this.onTomato,
+    required this.accent,
+    required this.plum,
+    required this.onPlum,
     required this.basil,
     required this.basilTint,
+    required this.onBasil,
     required this.saffron,
     required this.saffronTint,
     required this.chili,
@@ -29,110 +49,105 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
     required this.scrim,
   });
 
-  /// Light theme (DESIGN.md §1.1).
+  /// Light theme: the design's default.
   static const light = Prime29Colors(
-    paper: Color(0xFFFBF8F3),
+    paper: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFF3EEE6),
-    line: Color(0xFFE8E1D6),
-    lineStrong: Color(0xFFD6CCBD),
-    ink: Color(0xFF1E1B16),
-    inkMuted: Color(0xFF5E574C),
-    inkSubtle: Color(0xFF756D61),
-    tomato: Color(0xFFD63D24),
-    tomatoPressed: Color(0xFFAE2F1B),
-    tomatoTint: Color(0xFFFCE9E4),
+    surfaceSunken: Color(0xFFFDF0F7),
+    line: Color(0xFFF1DBE8),
+    lineStrong: Color(0xFFE2C2D5),
+    ink: Color(0xFF240A1D),
+    inkMuted: Color(0xFF6D5566),
+    inkSubtle: Color(0xFF75606F),
+    tomato: Color(0xFFC2107A),
+    tomatoPressed: Color(0xFF9C0C62),
+    tomatoTint: Color(0xFFFDF0F7),
     onTomato: Color(0xFFFFFFFF),
-    basil: Color(0xFF2F7D4F),
-    basilTint: Color(0xFFE4F2E9),
-    saffron: Color(0xFFE8A317),
+    accent: Color(0xFFC2107A),
+    plum: Color(0xFF3B0A2C),
+    onPlum: Color(0xFFFFFFFF),
+    basil: Color(0xFF146C3C),
+    basilTint: Color(0xFFE4F3EA),
+    onBasil: Color(0xFFFFFFFF),
+    saffron: Color(0xFFB7791F),
     saffronTint: Color(0xFFFDF3DC),
     chili: Color(0xFFB42318),
     chiliTint: Color(0xFFFDECEA),
     sky: Color(0xFF2563A8),
     skyTint: Color(0xFFE7EFF8),
     onInk: Color(0xFFFFFFFF),
-    scrim: Color(0x661E1B16), // ink at 40%
+    scrim: Color(0xAA1A0614),
   );
 
-  /// Dark theme (DESIGN.md §1.2). Tints = accent at 16% over `surface`.
-  static final Prime29Colors dark = _darkFrom(
-    paper: const Color(0xFF14120F),
-    surface: const Color(0xFF1D1A16),
-    surfaceSunken: const Color(0xFF26221D),
-    line: const Color(0xFF332E27),
-    lineStrong: const Color(0xFF463F35),
-    ink: const Color(0xFFF5F0E8),
-    inkMuted: const Color(0xFFBDB4A6),
-    inkSubtle: const Color(0xFF9A9183),
-    tomato: const Color(0xFFF26B52),
-    basil: const Color(0xFF4CAF78),
-    saffron: const Color(0xFFF2B636),
-    chili: const Color(0xFFF0624F),
-    sky: const Color(0xFF5B9BE0),
+  /// Dark theme from the design's dark column.
+  static const dark = Prime29Colors(
+    paper: Color(0xFF160A13),
+    surface: Color(0xFF24121F),
+    surfaceSunken: Color(0xFF33172B),
+    line: Color(0xFF432539),
+    lineStrong: Color(0xFF5A3550),
+    ink: Color(0xFFFDEEF7),
+    inkMuted: Color(0xFFC7AABD),
+    inkSubtle: Color(0xFFB396A9),
+    tomato: Color(0xFFC2107A),
+    tomatoPressed: Color(0xFFD9338F),
+    tomatoTint: Color(0xFF33172B),
+    onTomato: Color(0xFFFFFFFF),
+    accent: Color(0xFFFF7CC4),
+    plum: Color(0xFF4A1239),
+    onPlum: Color(0xFFFFFFFF),
+    basil: Color(0xFF5FCE8E),
+    basilTint: Color(0xFF1F3A2A),
+    onBasil: Color(0xFF0F2417),
+    saffron: Color(0xFFF2B636),
+    saffronTint: Color(0xFF3D3019),
+    chili: Color(0xFFF0624F),
+    chiliTint: Color(0xFF3F1D1A),
+    sky: Color(0xFF5B9BE0),
+    skyTint: Color(0xFF1C2B3D),
+    onInk: Color(0xFF160A13),
+    scrim: Color(0xAA000000),
   );
 
-  // A private builder keeps the `dark` tints derived from the accents.
-  // ignore: prefer_constructors_over_static_methods
-  static Prime29Colors _darkFrom({
-    required Color paper,
-    required Color surface,
-    required Color surfaceSunken,
-    required Color line,
-    required Color lineStrong,
-    required Color ink,
-    required Color inkMuted,
-    required Color inkSubtle,
-    required Color tomato,
-    required Color basil,
-    required Color saffron,
-    required Color chili,
-    required Color sky,
-  }) {
-    Color tint(Color accent) =>
-        Color.alphaBlend(accent.withValues(alpha: 0.16), surface);
-    return Prime29Colors(
-      paper: paper,
-      surface: surface,
-      surfaceSunken: surfaceSunken,
-      line: line,
-      lineStrong: lineStrong,
-      ink: ink,
-      inkMuted: inkMuted,
-      inkSubtle: inkSubtle,
-      tomato: tomato,
-      tomatoPressed: Color.lerp(tomato, paper, 0.2)!,
-      tomatoTint: tint(tomato),
-      onTomato: paper,
-      basil: basil,
-      basilTint: tint(basil),
-      saffron: saffron,
-      saffronTint: tint(saffron),
-      chili: chili,
-      chiliTint: tint(chili),
-      sky: sky,
-      skyTint: tint(sky),
-      onInk: paper,
-      scrim: const Color(0x66000000),
-    );
-  }
-
+  /// Page background (design: `ground`).
   final Color paper;
+
+  /// Cards, sheets, tab bar.
   final Color surface;
+
+  /// Quiet fills: food image wells, mascot stage, chips (design: `blush`).
   final Color surfaceSunken;
+
+  /// Hairlines and card borders.
   final Color line;
   final Color lineStrong;
   final Color ink;
+
+  /// Secondary text (design: `muted`).
   final Color inkMuted;
   final Color inkSubtle;
+
+  /// Brand fill for primary actions (design: `magenta`).
   final Color tomato;
   final Color tomatoPressed;
+
+  /// Selected / tinted backgrounds (design: `blush`).
   final Color tomatoTint;
 
-  /// Label colour on a tomato fill (white in light, paper-dark in dark).
+  /// Text and Pip's face on magenta.
   final Color onTomato;
+
+  /// Magenta for text and icons on ground, surface and blush.
+  final Color accent;
+
+  /// Premium panels: offers and the bag bar.
+  final Color plum;
+  final Color onPlum;
+
+  /// Ready, unlocked and success states (design: `success`).
   final Color basil;
   final Color basilTint;
+  final Color onBasil;
   final Color saffron;
   final Color saffronTint;
   final Color chili;
@@ -140,9 +155,18 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
   final Color sky;
   final Color skyTint;
 
-  /// Text colour on an `ink` fill (snackbars, floating cart bar).
+  /// Text colour on an `ink` fill (snackbars).
   final Color onInk;
   final Color scrim;
+
+  // Design-system names.
+  Color get ground => paper;
+  Color get blush => surfaceSunken;
+  Color get muted => inkMuted;
+  Color get magenta => tomato;
+  Color get onMagenta => onTomato;
+  Color get success => basil;
+  Color get onSuccess => onBasil;
 
   @override
   Prime29Colors copyWith({
@@ -158,8 +182,12 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
     Color? tomatoPressed,
     Color? tomatoTint,
     Color? onTomato,
+    Color? accent,
+    Color? plum,
+    Color? onPlum,
     Color? basil,
     Color? basilTint,
+    Color? onBasil,
     Color? saffron,
     Color? saffronTint,
     Color? chili,
@@ -181,8 +209,12 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
     tomatoPressed: tomatoPressed ?? this.tomatoPressed,
     tomatoTint: tomatoTint ?? this.tomatoTint,
     onTomato: onTomato ?? this.onTomato,
+    accent: accent ?? this.accent,
+    plum: plum ?? this.plum,
+    onPlum: onPlum ?? this.onPlum,
     basil: basil ?? this.basil,
     basilTint: basilTint ?? this.basilTint,
+    onBasil: onBasil ?? this.onBasil,
     saffron: saffron ?? this.saffron,
     saffronTint: saffronTint ?? this.saffronTint,
     chili: chili ?? this.chili,
@@ -210,8 +242,12 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
       tomatoPressed: l(tomatoPressed, other.tomatoPressed),
       tomatoTint: l(tomatoTint, other.tomatoTint),
       onTomato: l(onTomato, other.onTomato),
+      accent: l(accent, other.accent),
+      plum: l(plum, other.plum),
+      onPlum: l(onPlum, other.onPlum),
       basil: l(basil, other.basil),
       basilTint: l(basilTint, other.basilTint),
+      onBasil: l(onBasil, other.onBasil),
       saffron: l(saffron, other.saffron),
       saffronTint: l(saffronTint, other.saffronTint),
       chili: l(chili, other.chili),

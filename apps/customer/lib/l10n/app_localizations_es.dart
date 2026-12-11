@@ -10,7 +10,10 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get navHome => 'Inicio';
+  String get navHome => 'Menú';
+
+  @override
+  String get navBag => 'Bolsa';
 
   @override
   String get navSearch => 'Buscar';
@@ -25,7 +28,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navAccount => 'Cuenta';
 
   @override
-  String get addToCart => 'Agregar al carrito';
+  String get addToCart => 'Agregar a la bolsa';
 
   @override
   String get checkout => 'Pagar';

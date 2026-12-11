@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 /// runtime.
 abstract final class Prime29Fonts {
   static const package = 'prime29_ui';
-  static const display = 'Fraunces';
-  static const ui = 'Geist';
+  static const display = 'Baloo2';
+  static const ui = 'NunitoSans';
   static const mono = 'GeistMono';
 }
 
@@ -32,20 +32,21 @@ class Prime29Text extends ThemeExtension<Prime29Text> {
   factory withColor(Color color) {
     const tabular = [FontFeature.tabularFigures()];
 
-    TextStyle display(double size, double height) => TextStyle(
+    // Baloo 2: rounded display face for titles, headings and prices.
+    TextStyle display(
+      double size,
+      double height, [
+      FontWeight weight = FontWeight.w800,
+      List<FontFeature>? features,
+    ]) => TextStyle(
       fontFamily: Prime29Fonts.display,
       package: Prime29Fonts.package,
       fontSize: size,
       height: height / size,
-      fontWeight: FontWeight.w600,
-      letterSpacing: size * -0.005,
+      fontWeight: weight,
       color: color,
-      fontVariations: [
-        const FontVariation('wght', 600),
-        const FontVariation('SOFT', 50),
-        const FontVariation('WONK', 0),
-        FontVariation('opsz', size.clamp(9, 144)),
-      ],
+      fontFeatures: features,
+      fontVariations: [FontVariation('wght', weight.value.toDouble())],
     );
 
     TextStyle ui(
@@ -60,25 +61,27 @@ class Prime29Text extends ThemeExtension<Prime29Text> {
       fontSize: size,
       height: height / size,
       fontWeight: weight,
-      letterSpacing: title ? size * -0.002 : 0,
+      letterSpacing: 0,
       color: color,
       fontFeatures: features,
       fontVariations: [FontVariation('wght', weight.value.toDouble())],
     );
 
     return Prime29Text(
-      displayL: display(40, 44),
-      displayM: display(30, 36),
-      displayS: display(24, 30),
-      titleL: ui(20, 26, FontWeight.w600, title: true),
-      titleM: ui(17, 22, FontWeight.w600, title: true),
-      titleS: ui(15, 20, FontWeight.w600, title: true),
-      bodyL: ui(17, 24, FontWeight.w400),
-      bodyM: ui(15, 22, FontWeight.w400),
-      bodyS: ui(13, 18, FontWeight.w400),
-      label: ui(15, 20, FontWeight.w600),
-      labelS: ui(13, 16, FontWeight.w600),
-      price: ui(17, 22, FontWeight.w600, features: tabular),
+      // Design styles: title 26/30 800, heading 18/24 700 (Baloo 2);
+      // body 15/21 600, caption 13/17 600 (Nunito Sans).
+      displayL: display(36, 40),
+      displayM: display(30, 34),
+      displayS: display(26, 30),
+      titleL: display(21, 26, FontWeight.w700),
+      titleM: display(18, 24, FontWeight.w700),
+      titleS: ui(15, 20, FontWeight.w800, title: true),
+      bodyL: ui(17, 24, FontWeight.w600),
+      bodyM: ui(15, 21, FontWeight.w600),
+      bodyS: ui(13, 17, FontWeight.w600),
+      label: ui(14, 20, FontWeight.w800),
+      labelS: ui(12, 16, FontWeight.w700),
+      price: display(18, 22, FontWeight.w800, tabular),
       mono: TextStyle(
         fontFamily: Prime29Fonts.mono,
         package: Prime29Fonts.package,

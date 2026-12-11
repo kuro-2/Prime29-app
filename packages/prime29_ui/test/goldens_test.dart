@@ -293,6 +293,10 @@ void main() {
         hasAllergy: true,
         isMember: true,
         posBadge: const PosSyncBadge(ok: true),
+        items: const [(2, 'Smash Burger'), (1, 'Crispy Fries')],
+        ageLabel: '3 min',
+        actionLabel: 'Accept',
+        onAction: () {},
         onTap: () {},
       ),
       'ticket late': () => OrderTicketCard(
@@ -305,6 +309,12 @@ void main() {
         dueLabel: 'Late 4 min',
         late: true,
         posBadge: const PosSyncBadge(ok: false),
+        items: const [(1, 'Chocolate Shake')],
+        ageLabel: '14 min',
+        ageAlert: true,
+        actionLabel: 'Handed over',
+        actionSuccess: true,
+        onAction: () {},
         onTap: () {},
       ),
       'prep picker': () => PrepTimePicker(value: 20, onChanged: (_) {}),
@@ -361,6 +371,84 @@ void main() {
       'empty': () => const ChartCard(
         title: 'Delivery vs pickup',
         child: SplitBar(segments: [('Delivery', 0), ('Pickup', 0)]),
+      ),
+    },
+  );
+
+  prime29GoldenTest(
+    'qsr',
+    fileName: 'qsr',
+    scenarios: {
+      'pip moods': () => const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PipMascot(),
+          PipMascot(mood: PipMood.excited),
+          PipMascot(mood: PipMood.cooking),
+          PipMascot(mood: PipMood.sorry),
+        ],
+      ),
+      'food art': () => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final k in FoodKind.values) FoodArt(k, size: 48)],
+      ),
+      'offer hero': () => OfferHeroCard(
+        title: r'Smash Combo $11.99',
+        subtitle: r'Save $3.50 vs. ordering separately',
+        onTap: () {},
+      ),
+      'food card': () => SizedBox(
+        width: 170,
+        height: 300,
+        child: FoodCard(
+          name: 'Smash Burger',
+          price: r'$8.99',
+          calories: '720 cal',
+          tag: 'Popular',
+          onTap: () {},
+          onAdd: () {},
+          onFavorite: () {},
+        ),
+      ),
+      'food card in bag': () => SizedBox(
+        width: 170,
+        height: 300,
+        child: FoodCard(
+          name: 'Crispy Fries',
+          price: r'$3.49',
+          calories: '410 cal',
+          quantity: 2,
+          onTap: () {},
+          onAdd: () {},
+          onRemove: () {},
+        ),
+      ),
+      'bag bar': () => SizedBox(
+        width: 360,
+        child: BagBar(
+          total: r'$12.48',
+          message: r'Add $2.52 to get free fries',
+          progress: 0.8,
+          onTap: () {},
+        ),
+      ),
+      'chooser': () => Chooser<String>(
+        options: const ['Counter', 'Curbside', 'Drive-thru'],
+        selected: 'Curbside',
+        onSelected: (_) {},
+        labelOf: (s) => s,
+      ),
+      'categories': () => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CategoryCircle(label: 'All', selected: true, onTap: () {}),
+          CategoryCircle(
+            label: 'Burgers',
+            art: FoodKind.burger,
+            selected: false,
+            onTap: () {},
+          ),
+        ],
       ),
     },
   );

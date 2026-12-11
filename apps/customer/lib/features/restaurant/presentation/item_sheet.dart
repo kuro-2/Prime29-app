@@ -260,11 +260,11 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
             key: _addKey,
             label:
                 blockedLabel ??
-                (widget.editing == null ? 'Add to cart' : 'Update cart'),
+                (widget.editing == null ? 'Add to bag' : 'Update bag'),
             trailing: blockedLabel == null ? total : null,
             semanticLabel:
                 blockedLabel ??
-                '${widget.editing == null ? 'Add to cart' : 'Update cart'}, '
+                '${widget.editing == null ? 'Add to bag' : 'Update bag'}, '
                     '${Money(state.totalEstimateCents).semanticLabel}',
             onPressed: blockedLabel == null ? () => unawaited(_submit()) : null,
           ),

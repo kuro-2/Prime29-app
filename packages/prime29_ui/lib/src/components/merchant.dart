@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_ui/src/components/buttons.dart';
 import 'package:prime29_ui/src/components/feedback.dart';
+import 'package:prime29_ui/src/components/food_art.dart';
 import 'package:prime29_ui/src/components/food_image.dart';
 import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/motion/celebration.dart';
@@ -25,10 +26,10 @@ enum BoardStatus { newOrder, preparing, ready, completed, late, scheduled }
       label: 'New',
     ),
     BoardStatus.preparing => (
-      color: c.saffron,
-      tint: c.saffronTint,
+      color: c.accent,
+      tint: c.blush,
       icon: Prime29Icons.cooking,
-      label: 'Preparing',
+      label: 'Cooking',
     ),
     BoardStatus.ready => (
       color: c.basil,
@@ -109,9 +110,10 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Kitchen ticket card: big mono order code, first name, mode pill, item
-/// count, due countdown (chili when late), notes/allergy icons, member badge.
-/// New tickets show a 2 px tomato pulse ring until acknowledged.
+/// Kitchen ticket (design "OutletOrders"): big order number, age pill
+/// (magenta once [ageAlert]), first name, mode pill, item rows with food
+/// art, due line and one full-width action. New tickets show a 2 px
+/// magenta pulse ring until acknowledged.
 class OrderTicketCard extends StatelessWidget {
   const new({
     required this.code,
@@ -129,8 +131,32 @@ class OrderTicketCard extends StatelessWidget {
     this.isMember = false,
     this.posBadge,
     this.selected = false,
+    this.items = const [],
+    this.ageLabel,
+    this.ageAlert = false,
+    this.actionLabel,
+    this.onAction,
+    this.actionSuccess = false,
+    this.actionBusy = false,
     super.key,
   });
+
+  /// (quantity, name) rows; the first few are listed on the ticket.
+  final List<(int, String)> items;
+
+  /// "6 min" since the order came in.
+  final String? ageLabel;
+
+  /// Over the kitchen's target time: the age pill turns magenta.
+  final bool ageAlert;
+
+  /// The one next step ("Accept", "Mark ready", "Handed over").
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  /// Ready column: the action is success green.
+  final bool actionSuccess;
+  final bool actionBusy;
 
   /// "#A7K2"
   final String code;
@@ -157,13 +183,15 @@ class OrderTicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tokens;
     final s = context.space;
+    final shown = items.take(4).toList();
     final card = Material(
       color: c.surface,
+      shadowColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: context.radius.rM,
         side: BorderSide(
           color: unacknowledged
-              ? c.tomato
+              ? c.magenta
               : late
               ? c.chili
               : selected
@@ -172,50 +200,125 @@ class OrderTicketCard extends StatelessWidget {
           width: unacknowledged || late || selected ? 2 : 1,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: context.radius.rM,
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.all(s.s4),
+          padding: EdgeInsets.all(s.s3),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       code,
-                      style: context.text.mono.copyWith(
-                        fontSize: context.text.titleL.fontSize,
+                      style: context.text.displayS.copyWith(
+                        fontSize: 24,
+                        height: 28 / 24,
                       ),
                     ),
                   ),
                   ?posBadge,
-                ],
-              ),
-              SizedBox(height: s.s1),
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(customerName, style: context.text.titleM),
-                  ),
-                  if (isMember) ...[
+                  if (ageLabel != null) ...[
                     SizedBox(width: s.s2),
-                    Icon(Prime29Icons.crown, size: 16, color: c.saffron),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: s.s2,
+                        vertical: 2,
+                      ),
+                      decoration: ShapeDecoration(
+                        color: ageAlert ? c.magenta : c.blush,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        ageLabel!,
+                        style: context.text.labelS.copyWith(
+                          color: ageAlert ? c.onMagenta : c.ink,
+                          fontFeatures: context.text.price.fontFeatures,
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),
-              SizedBox(height: s.s2),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      customerName,
+                      style: context.text.titleS,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (isMember) ...[
+                    SizedBox(width: s.s1),
+                    Icon(Prime29Icons.crown, size: 14, color: c.accent),
+                  ],
+                  SizedBox(width: s.s2),
+                  StatusPill(
+                    label: modeLabel,
+                    icon: modeIcon,
+                    color: c.ink,
+                    tint: c.blush,
+                  ),
+                ],
+              ),
+              if (shown.isNotEmpty) ...[
+                SizedBox(height: s.s2),
+                for (final (qty, name) in shown)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: s.s1),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: c.blush,
+                            borderRadius: context.radius.rXs,
+                          ),
+                          alignment: Alignment.center,
+                          child: FoodArt(foodKindFor(name), size: 24),
+                        ),
+                        SizedBox(width: s.s2),
+                        Text('$qty×', style: context.text.label),
+                        SizedBox(width: s.s1),
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.bodyM,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (items.length > shown.length)
+                  Text(
+                    '+ ${items.length - shown.length} more',
+                    style: context.text.bodyS.copyWith(color: c.inkMuted),
+                  ),
+              ],
+              SizedBox(height: s.s1),
               Wrap(
                 spacing: s.s2,
                 runSpacing: s.s1,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  StatusPill(
-                    label: modeLabel,
-                    icon: modeIcon,
-                    color: c.ink,
-                    tint: c.surfaceSunken,
+                  Icon(
+                    late ? Prime29Icons.warning : Prime29Icons.clock,
+                    size: 14,
+                    color: late ? c.chili : c.inkMuted,
+                  ),
+                  Text(
+                    dueLabel,
+                    style: context.text.labelS.copyWith(
+                      color: late ? c.chili : c.inkMuted,
+                      fontFeatures: context.text.price.fontFeatures,
+                    ),
                   ),
                   Text(
                     '$itemCount item${itemCount == 1 ? '' : 's'} · $total',
@@ -227,39 +330,39 @@ class OrderTicketCard extends StatelessWidget {
                   if (hasNotes)
                     Semantics(
                       label: 'Has notes',
-                      child: Icon(Prime29Icons.note, size: 18, color: c.ink),
+                      child: Icon(Prime29Icons.note, size: 16, color: c.ink),
                     ),
                   if (hasAllergy)
                     Semantics(
                       label: 'Allergy noted',
                       child: Icon(
                         Prime29Icons.allergen,
-                        size: 18,
+                        size: 16,
                         color: c.chili,
                       ),
                     ),
                 ],
               ),
-              SizedBox(height: s.s2),
-              Row(
-                children: [
-                  Icon(
-                    late ? Prime29Icons.warning : Prime29Icons.clock,
-                    size: 16,
-                    color: late ? c.chili : c.inkMuted,
+              if (actionLabel != null) ...[
+                SizedBox(height: s.s3),
+                FilledButton(
+                  onPressed: actionBusy ? null : onAction,
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(s.touchTarget),
+                    backgroundColor: actionSuccess ? c.success : c.magenta,
+                    foregroundColor: actionSuccess ? c.onSuccess : c.onMagenta,
                   ),
-                  SizedBox(width: s.s1),
-                  Flexible(
-                    child: Text(
-                      dueLabel,
-                      style: context.text.labelS.copyWith(
-                        color: late ? c.chili : c.inkMuted,
-                        fontFeatures: context.text.price.fontFeatures,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                  child: actionBusy
+                      ? SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: c.inkMuted,
+                          ),
+                        )
+                      : Text(actionLabel!),
+                ),
+              ],
             ],
           ),
         ),
@@ -298,7 +401,7 @@ class OrderBoardColumn extends StatelessWidget {
     final st = boardStyle(context, status);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: c.surfaceSunken,
+        color: c.blush,
         borderRadius: context.radius.rM,
       ),
       child: Column(
@@ -310,11 +413,15 @@ class OrderBoardColumn extends StatelessWidget {
               header: true,
               child: Row(
                 children: [
-                  StatusPill.board(context, status),
+                  Icon(st.icon, size: 18, color: st.color),
                   SizedBox(width: s.s2),
-                  Text(
-                    '$count',
-                    style: context.text.titleS.copyWith(color: st.color),
+                  Flexible(
+                    child: Text(
+                      '${st.label} ($count)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleM,
+                    ),
                   ),
                 ],
               ),
@@ -444,7 +551,7 @@ class NewOrderAlertOverlay extends StatelessWidget {
   }
 }
 
-/// Report metric: number in Fraunces, label, delta vs previous period.
+/// Report metric: number in Baloo 2, label, delta vs previous period.
 class MetricTile extends StatelessWidget {
   const new({
     required this.label,

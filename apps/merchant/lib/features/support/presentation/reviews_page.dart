@@ -19,9 +19,9 @@ class _ReviewsPageState extends ConsumerState<ReviewsPage> {
 
   static const _choices = <(String, List<int>?)>[
     ('All', null),
-    ('5 ★', [5]),
-    ('4 ★', [4]),
-    ('3 ★ or less', [1, 2, 3]),
+    ('5 stars', [5]),
+    ('4 stars', [4]),
+    ('3 stars or less', [1, 2, 3]),
   ];
 
   @override
@@ -39,7 +39,7 @@ class _ReviewsPageState extends ConsumerState<ReviewsPage> {
             children: [
               MetricTile(
                 label: 'Average, 90 days',
-                value: '${summary.average?.toStringAsFixed(1) ?? '—'} ★',
+                value: '${summary.average?.toStringAsFixed(1) ?? '—'} stars',
               ),
               MetricTile(label: 'Ratings', value: '${summary.count}'),
               if (summary.thumbsShare case final share?)
@@ -53,11 +53,11 @@ class _ReviewsPageState extends ConsumerState<ReviewsPage> {
           ChartCard(
             title: 'Stars',
             child: RankedBars(
-              color: context.tokens.saffron,
+              color: context.tokens.accent,
               entries: [
                 for (final star in const [5, 4, 3, 2, 1])
                   (
-                    '$star ★',
+                    star == 1 ? '1 star' : '$star stars',
                     summary.byStar[star] ?? 0,
                     '${summary.byStar[star] ?? 0}',
                   ),
@@ -110,7 +110,7 @@ class _ReviewsPageState extends ConsumerState<ReviewsPage> {
                           label: '${r.stars} stars',
                           excludeSemantics: true,
                           child: Text(
-                            '${r.stars} ★',
+                            r.stars == 1 ? '1 star' : '${r.stars} stars',
                             style: context.text.titleM.copyWith(
                               color: r.stars <= 2
                                   ? context.tokens.chili

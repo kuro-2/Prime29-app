@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:customer/app/main_shell.dart';
 import 'package:customer/app/providers.dart';
 import 'package:customer/features/cart/application/cart_controller.dart';
 import 'package:customer/features/location/application/fulfillment_controller.dart';
 import 'package:customer/features/location/presentation/time_sheet.dart';
+import 'package:customer/features/pip/application/pip_controller.dart';
 import 'package:customer/features/restaurant/application/restaurant_providers.dart';
 import 'package:customer/features/restaurant/presentation/add_to_cart.dart';
 import 'package:customer/features/restaurant/presentation/item_sheet.dart';
@@ -16,8 +18,9 @@ import 'package:prime29_data/prime29_data.dart';
 import 'package:prime29_ui/prime29_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// DESIGN.md §8.3: collapsing cover, info block, rewards strip, sticky
-/// category tabs that follow the scroll, menu sections ("Popular" first).
+/// Restaurant menu: collapsing cover, info block, Pip's stage, sticky
+/// category tabs that follow the scroll, and each section as a grid of food
+/// cards whose "Add +" turns into a bag stepper.
 class RestaurantScreen extends ConsumerWidget {
   const new({required this.slug, this.openItemId, super.key});
 
@@ -66,6 +69,7 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
   String? _active;
   bool _collapsed = false;
   bool _jumping = false;
+  MenuSort _sort = MenuSort.recommended;
 
   static const _coverHeight = 220.0;
 
@@ -186,12 +190,51 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
     );
   }
 
+  /// Takes one of [item] out of the bag (newest line first).
+  void _removeOne(MenuItem item) {
+    final lines = ref.read(cartControllerProvider)?.lines ?? const [];
+    final line = lines.where((l) => l.itemId == item.id).lastOrNull;
+    if (line == null) return;
+    Prime29Haptics.selection();
+    ref
+        .read(cartControllerProvider.notifier)
+        .setQuantity(line.lineId, line.quantity - 1);
+  }
+
+  List<MenuItem> _sorted(List<MenuItem> items) => switch (_sort) {
+    MenuSort.recommended => items,
+    MenuSort.priceLow => [
+      ...items,
+    ]..sort((a, b) => a.priceCents.compareTo(b.priceCents)),
+    MenuSort.priceHigh => [
+      ...items,
+    ]..sort((a, b) => b.priceCents.compareTo(a.priceCents)),
+    MenuSort.calories => [
+      ...items,
+    ]..sort((a, b) => (a.calories ?? 1 << 30).compareTo(b.calories ?? 1 << 30)),
+  };
+
   @override
   Widget build(BuildContext context) {
     final s = context.space;
     final c = context.tokens;
-    final pad = s.screenPadding(MediaQuery.sizeOf(context).width);
+    final width = MediaQuery.sizeOf(context).width;
+    final pad = s.screenPadding(width);
+    final columns = width >= 900 ? 4 : (width >= 600 ? 3 : 2);
     final r = data.restaurant;
+    final cart = ref.watch(cartControllerProvider);
+    final inBag = <String, int>{};
+    if (cart != null && cart.restaurantId == r.id) {
+      for (final l in cart.lines) {
+        inBag[l.itemId] = (inBag[l.itemId] ?? 0) + l.quantity;
+      }
+    }
+    final pip = ref.watch(pipControllerProvider);
+    final popular = data.sections
+        .expand((sec) => sec.items)
+        .where((i) => i.badges.contains('Popular'))
+        .firstOrNull;
+    final now = ref.read(clockProvider)();
     for (final section in data.sections) {
       _sectionKeys.putIfAbsent(section.id, GlobalKey.new);
       _tabKeys.putIfAbsent(section.id, GlobalKey.new);
@@ -199,6 +242,15 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
     final iconBg = _collapsed ? null : c.surface;
 
     return Scaffold(
+      bottomNavigationBar: cart == null || cart.isEmpty
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(top: s.s2),
+                child: AppBagBar(cart: cart, barKey: menuBagKey),
+              ),
+            ),
       body: CustomScrollView(
         controller: _scroll,
         slivers: [
@@ -256,6 +308,34 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
             padding: EdgeInsets.fromLTRB(pad, s.s5, pad, s.s2),
             sliver: SliverToBoxAdapter(child: _InfoBlock(data: data)),
           ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(pad, s.s2, pad, s.s3),
+            sliver: SliverToBoxAdapter(
+              child: PipStage(
+                message:
+                    pip?.text ??
+                    (popular == null
+                        ? 'Welcome to ${r.name}! What sounds good?'
+                        : 'Psst… the ${popular.name} is a crowd favorite.'),
+                mood: pip?.mood ?? PipMood.happy,
+                celebrate: pip?.beat ?? 0,
+                trailing: PillButton(
+                  label: 'Sort',
+                  icon: Prime29Icons.filter,
+                  onPressed: () async {
+                    final picked = await showChoiceSheet<MenuSort>(
+                      context,
+                      title: 'Sort the menu',
+                      options: MenuSort.values,
+                      selected: _sort,
+                      labelOf: (o) => o.label,
+                    );
+                    if (picked != null) setState(() => _sort = picked);
+                  },
+                ),
+              ),
+            ),
+          ),
           SliverPersistentHeader(
             pinned: true,
             delegate: _TabsDelegate(
@@ -304,33 +384,44 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
                         style: context.text.label.copyWith(color: c.inkSubtle),
                       ),
                     ],
-                    SizedBox(height: s.s2),
-                    for (final item in section.items)
-                      Builder(
-                        builder: (tileContext) => MenuItemTile(
-                          name: item.name,
-                          price: _price(item),
-                          description: item.description,
-                          imageUrl: mediaUrl(item.imagePath, width: 400),
-                          calories: UsFormat.calories(
-                            item.calories,
-                            item.caloriesMax,
-                          ),
-                          badges: item.badges,
-                          soldOut: item.isSoldOut(ref.read(clockProvider)()),
-                          unavailableLabel: section.unavailableLabel,
-                          heroTag: 'item-${section.id}-${item.id}',
-                          onTap: () => unawaited(
-                            _openItem(
-                              item,
-                              heroTag: 'item-${section.id}-${item.id}',
-                            ),
-                          ),
-                          onQuickAdd: section.unavailableLabel == null
-                              ? () => unawaited(_quickAdd(tileContext, item))
-                              : null,
-                        ),
+                    SizedBox(height: s.s3),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: s.s3,
+                        mainAxisSpacing: s.s3,
+                        mainAxisExtent: _cardHeight(context),
                       ),
+                      itemCount: section.items.length,
+                      itemBuilder: (context, i) {
+                        final item = _sorted(section.items)[i];
+                        final tag = 'item-${section.id}-${item.id}';
+                        final open = section.unavailableLabel == null;
+                        return Builder(
+                          builder: (tileContext) => FoodCard(
+                            name: item.name,
+                            price: _price(item),
+                            calories: UsFormat.calories(
+                              item.calories,
+                              item.caloriesMax,
+                            ),
+                            imageUrl: mediaUrl(item.imagePath, width: 400),
+                            tag: item.badges.firstOrNull,
+                            soldOut: item.isSoldOut(now) || !open,
+                            quantity: inBag[item.id] ?? 0,
+                            heroTag: tag,
+                            onTap: () =>
+                                unawaited(_openItem(item, heroTag: tag)),
+                            onAdd: () =>
+                                unawaited(_quickAdd(tileContext, item)),
+                            onRemove: () => _removeOne(item),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -350,6 +441,13 @@ class _RestaurantViewState extends ConsumerState<_RestaurantView> {
         ],
       ),
     );
+  }
+
+  /// Card height: image well + text block, grown for large text.
+  double _cardHeight(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    // Name (2 lines) + price/calories (may wrap to 2 lines).
+    return 116 + 12 * 2 + 44 + 8 + 12 + (36 + 22 + 18) * scale;
   }
 
   static const _calorieNote =
@@ -380,7 +478,7 @@ class _InfoBlock extends ConsumerWidget {
 
     final rating = loc.ratingAvg == null
         ? null
-        : '★ ${loc.ratingAvg!.toStringAsFixed(1)} (${_count(loc.ratingCount)})';
+        : '${loc.ratingAvg!.toStringAsFixed(1)} (${_count(loc.ratingCount)})';
     final meta = [
       ?rating,
       if (r.cuisine.isNotEmpty) r.cuisine.first,
@@ -419,7 +517,21 @@ class _InfoBlock extends ConsumerWidget {
       children: [
         Text(r.name, style: context.text.displayM),
         SizedBox(height: s.s2),
-        Text(meta, style: context.text.bodyM.copyWith(color: c.inkMuted)),
+        Row(
+          children: [
+            if (rating != null) ...[
+              Icon(Prime29Icons.starFill, size: 16, color: c.accent),
+              SizedBox(width: s.s1),
+            ],
+            Expanded(
+              child: Text(
+                meta,
+                semanticsLabel: rating == null ? null : 'Rated $meta',
+                style: context.text.bodyM.copyWith(color: c.inkMuted),
+              ),
+            ),
+          ],
+        ),
         SizedBox(height: s.s1),
         Row(
           children: [
@@ -543,4 +655,15 @@ class _RestaurantSkeleton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Menu sort options from the design's sort sheet.
+enum MenuSort {
+  recommended('Recommended'),
+  priceLow('Price: low to high'),
+  priceHigh('Price: high to low'),
+  calories('Calories: lowest first');
+
+  new(this.label);
+  final String label;
 }

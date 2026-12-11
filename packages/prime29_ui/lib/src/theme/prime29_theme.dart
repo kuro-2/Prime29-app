@@ -26,8 +26,8 @@ abstract final class Prime29Theme {
       onPrimary: c.onTomato,
       primaryContainer: c.tomatoTint,
       onPrimaryContainer: c.ink,
-      secondary: c.ink,
-      onSecondary: c.onInk,
+      secondary: c.plum,
+      onSecondary: c.onPlum,
       tertiary: c.saffron,
       onTertiary: c.ink,
       error: c.chili,
@@ -69,7 +69,8 @@ abstract final class Prime29Theme {
       labelSmall: text.labelS,
     );
 
-    final buttonShape = RoundedRectangleBorder(borderRadius: radius.rM);
+    // Design: pill buttons.
+    const buttonShape = StadiumBorder();
     final buttonSize = Size(space.touchTarget, space.buttonHeight);
 
     return ThemeData(
@@ -115,7 +116,7 @@ abstract final class Prime29Theme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: c.ink,
-          side: BorderSide(color: c.ink),
+          side: BorderSide(color: c.inkMuted),
           minimumSize: buttonSize,
           shape: buttonShape,
           textStyle: text.label,
@@ -123,7 +124,7 @@ abstract final class Prime29Theme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: c.ink,
+          foregroundColor: c.accent,
           minimumSize: Size.square(space.touchTarget),
           textStyle: text.label,
         ),
@@ -141,15 +142,15 @@ abstract final class Prime29Theme {
         errorStyle: text.bodyS.copyWith(color: c.chili),
         border: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.lineStrong),
+          borderSide: BorderSide(color: c.line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.lineStrong),
+          borderSide: BorderSide(color: c.line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.ink, width: 2),
+          borderSide: BorderSide(color: c.accent, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: radius.rS,
@@ -176,7 +177,7 @@ abstract final class Prime29Theme {
         modalBarrierColor: c.scrim,
         shape: RoundedRectangleBorder(borderRadius: radius.sheetTop),
         showDragHandle: true,
-        dragHandleColor: c.lineStrong,
+        dragHandleColor: c.line,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
@@ -193,11 +194,11 @@ abstract final class Prime29Theme {
         shape: RoundedRectangleBorder(borderRadius: radius.rM),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: c.surfaceSunken,
-        selectedColor: c.tomatoTint,
+        backgroundColor: c.surface,
+        selectedColor: c.blush,
         labelStyle: text.labelS,
-        side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: radius.rS),
+        side: BorderSide(color: c.line),
+        shape: const StadiumBorder(),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: c.tomato,
@@ -206,8 +207,23 @@ abstract final class Prime29Theme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: c.tomatoTint,
-        labelTextStyle: WidgetStatePropertyAll(text.labelS),
+        indicatorColor: c.blush,
+        elevation: 0,
+        height: 64,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => text.labelS.copyWith(
+            fontSize: 11,
+            color: s.contains(WidgetState.selected) ? c.accent : c.inkMuted,
+            fontWeight: s.contains(WidgetState.selected)
+                ? FontWeight.w800
+                : FontWeight.w700,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            color: s.contains(WidgetState.selected) ? c.accent : c.inkMuted,
+          ),
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(

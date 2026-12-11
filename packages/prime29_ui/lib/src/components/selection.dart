@@ -148,10 +148,10 @@ class Prime29Chip extends StatelessWidget {
       excludeSemantics: true,
       child: PressScale(
         child: Material(
-          color: selected ? c.tomatoTint : c.surfaceSunken,
+          color: selected ? c.blush : c.surface,
           shape: RoundedRectangleBorder(
             borderRadius: context.radius.rS,
-            side: BorderSide(color: selected ? c.tomato : Colors.transparent),
+            side: BorderSide(color: selected ? c.accent : c.line),
           ),
           child: InkWell(
             borderRadius: context.radius.rS,
@@ -570,15 +570,15 @@ class TipSelector extends StatelessWidget {
               excludeSemantics: true,
               child: PressScale(
                 child: Material(
-                  color: i == selectedIndex ? c.tomatoTint : c.surfaceSunken,
+                  color: i == selectedIndex ? c.blush : c.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: context.radius.rS,
+                    borderRadius: context.radius.rM,
                     side: BorderSide(
-                      color: i == selectedIndex ? c.tomato : Colors.transparent,
+                      color: i == selectedIndex ? c.accent : c.line,
                     ),
                   ),
                   child: InkWell(
-                    borderRadius: context.radius.rS,
+                    borderRadius: context.radius.rM,
                     onTap: () {
                       Prime29Haptics.selection();
                       onSelected(i);
@@ -587,7 +587,12 @@ class TipSelector extends StatelessWidget {
                       padding: EdgeInsets.symmetric(vertical: context.space.s2),
                       child: Column(
                         children: [
-                          Text(options[i].label, style: context.text.labelS),
+                          Text(
+                            options[i].label,
+                            style: context.text.label.copyWith(
+                              color: i == selectedIndex ? c.accent : c.ink,
+                            ),
+                          ),
                           Text(
                             options[i].amountLabel,
                             style: context.text.bodyS.copyWith(

@@ -5,11 +5,10 @@ import 'package:prime29_ui/src/components/feedback.dart';
 import 'package:prime29_ui/src/components/food_image.dart';
 import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/motion/rolling_number.dart';
-import 'package:prime29_ui/src/theme/contrast.dart';
 import 'package:prime29_ui/src/theme/prime29_theme.dart';
 import 'package:prime29_ui/src/tokens/typography.dart';
 
-/// Brand-colour loyalty card: points in Fraunces, tier, progress ring to the
+/// Brand-colour loyalty card: points in Baloo 2, tier, progress ring to the
 /// next reward. Brand colour is darkened until white text passes AA.
 class LoyaltyCard extends StatelessWidget {
   const new({
@@ -51,8 +50,10 @@ class LoyaltyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tokens;
     final s = context.space;
-    final bg = ensureContrastWithWhite(brandColor ?? c.ink);
-    const onBg = Color(0xFFFFFFFF);
+    // The design's plum rewards box; [brandColor] is kept for callers but
+    // the Pip system always uses plum so white text stays readable.
+    final bg = c.plum;
+    final onBg = c.onPlum;
     return Semantics(
       button: onTap != null,
       label:
@@ -61,7 +62,7 @@ class LoyaltyCard extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: bg,
-        borderRadius: context.radius.rL,
+        borderRadius: context.radius.rM,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -94,7 +95,11 @@ class LoyaltyCard extends StatelessWidget {
                       RollingNumber(
                         value: points,
                         format: formatPoints,
-                        style: context.text.displayL.copyWith(color: onBg),
+                        style: context.text.displayL.copyWith(
+                          color: onBg,
+                          fontSize: 40,
+                          height: 1.05,
+                        ),
                       ),
                       Text(
                         'points',
@@ -117,8 +122,8 @@ class LoyaltyCard extends StatelessWidget {
                 SizedBox(width: s.s4),
                 ProgressRing(
                   progress: progress,
-                  color: c.saffron,
-                  track: onBg.withValues(alpha: 0.2),
+                  color: c.magenta,
+                  track: onBg.withValues(alpha: 0.22),
                   size: 88,
                   child: Padding(
                     padding: EdgeInsets.all(s.s3),
@@ -174,7 +179,7 @@ class ProgressRing extends StatelessWidget {
         builder: (context, v, child) => CustomPaint(
           painter: _RingPainter(
             progress: v,
-            color: color ?? c.saffron,
+            color: color ?? c.accent,
             track: track ?? c.line,
           ),
           child: Center(child: child),
@@ -321,7 +326,7 @@ class RewardsStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tokens;
     return Material(
-      color: c.saffronTint,
+      color: c.blush,
       borderRadius: context.radius.rM,
       child: InkWell(
         borderRadius: context.radius.rM,
@@ -330,7 +335,7 @@ class RewardsStrip extends StatelessWidget {
           padding: EdgeInsets.all(context.space.s3),
           child: Row(
             children: [
-              Icon(Prime29Icons.coins, color: c.ink, size: 20),
+              Icon(Prime29Icons.coins, color: c.accent, size: 20),
               SizedBox(width: context.space.s2),
               Expanded(child: Text(message, style: context.text.bodyM)),
               if (onTap != null)

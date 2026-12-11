@@ -70,9 +70,9 @@ class CartScreen extends ConsumerWidget {
           ),
         ),
         body: EmptyState(
-          icon: Prime29Icons.bag,
-          title: 'Your cart is empty',
-          message: 'Add something delicious to get started.',
+          illustration: const PipMascot(mood: PipMood.sorry, size: 110),
+          title: "Your bag's empty",
+          message: 'Add something tasty and it lands right here.',
           actionLabel: 'Browse restaurants',
           onAction: () => Navigator.of(context).pop(),
         ),
@@ -98,10 +98,19 @@ class CartScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: Prime29IconButton(
           icon: Prime29Icons.close,
-          semanticLabel: 'Close cart',
+          semanticLabel: 'Close bag',
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(cart.restaurantName),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Your bag'),
+            Text(
+              cart.restaurantName,
+              style: context.text.bodyS.copyWith(color: c.inkMuted),
+            ),
+          ],
+        ),
       ),
       body: ListView(
         padding: EdgeInsets.symmetric(vertical: s.s3),
@@ -111,21 +120,19 @@ class CartScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SegmentedSwitch<FulfillmentMode>(
+                Text('How do you want it?', style: context.text.titleM),
+                SizedBox(height: s.s2),
+                Chooser<FulfillmentMode>(
                   options: const [
-                    SegmentOption(
-                      value: FulfillmentMode.delivery,
-                      label: 'Delivery',
-                    ),
-                    SegmentOption(
-                      value: FulfillmentMode.pickup,
-                      label: 'Pickup',
-                    ),
+                    FulfillmentMode.pickup,
+                    FulfillmentMode.delivery,
                   ],
-                  value: isDelivery
+                  labelOf: (m) =>
+                      m == FulfillmentMode.pickup ? 'Pickup' : 'Delivery',
+                  selected: isDelivery
                       ? FulfillmentMode.delivery
                       : FulfillmentMode.pickup,
-                  onChanged: (m) {
+                  onSelected: (m) {
                     ref.read(fulfillmentProvider.notifier).setMode(m);
                     ref.read(cartControllerProvider.notifier).setMode(m);
                   },
@@ -179,6 +186,12 @@ class CartScreen extends ConsumerWidget {
               modifiers: line.modifierSummary,
               notes: line.notes,
               unavailable: line.unavailable,
+              imageUrl: mediaUrl(line.imagePath, width: 160),
+              onQuantityChanged: (q) => q <= 0
+                  ? _remove(context, ref, line)
+                  : ref
+                        .read(cartControllerProvider.notifier)
+                        .setQuantity(line.lineId, q),
               onTap: () {
                 final item = page?.item(line.itemId);
                 if (page == null || item == null) return;
@@ -242,20 +255,20 @@ class CartScreen extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: cart.minOrderProgress(minOrder),
                       minHeight: s.s2,
-                      color: shortfall > 0 ? c.saffron : c.basil,
-                      backgroundColor: c.surfaceSunken,
+                      color: shortfall > 0 ? c.accent : c.basil,
+                      backgroundColor: c.blush,
                     ),
                   ),
                   SizedBox(height: s.s4),
                 ],
                 Material(
-                  color: c.saffronTint,
+                  color: c.blush,
                   borderRadius: context.radius.rM,
                   child: ListTile(
                     shape: RoundedRectangleBorder(
                       borderRadius: context.radius.rM,
                     ),
-                    leading: Icon(Prime29Icons.ticket, color: c.ink),
+                    leading: Icon(Prime29Icons.ticket, color: c.accent),
                     title: Text(
                       cart.promoCode == null
                           ? 'Rewards & promo codes'
@@ -306,7 +319,7 @@ class CartScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: StickyBottomBar(
         child: PrimaryButton(
-          label: 'Go to checkout',
+          label: 'Checkout',
           trailing: Money(estimate).format(),
           onPressed: canCheckout ? () => _checkout(context, ref) : null,
         ),

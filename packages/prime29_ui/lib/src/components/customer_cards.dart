@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_ui/src/components/feedback.dart';
 import 'package:prime29_ui/src/components/food_image.dart';
+import 'package:prime29_ui/src/components/qsr.dart';
 import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/motion/celebration.dart';
 import 'package:prime29_ui/src/motion/press_scale.dart';
@@ -55,69 +56,102 @@ class RestaurantCard extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  FoodImage(
-                    url: coverUrl,
-                    fallbackLabel: name,
-                    aspectRatio: 16 / 9,
-                  ),
-                  if (closedLabel != null)
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: context.radius.rM,
+              border: Border.all(color: c.line),
+              boxShadow: context.elevation.e1,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    FoodImage(
+                      url: coverUrl,
+                      fallbackLabel: name,
+                      aspectRatio: 2.2,
+                      borderRadius: BorderRadius.zero,
+                    ),
+                    if (closedLabel != null)
+                      Positioned.fill(
+                        child: ColoredBox(
                           color: c.scrim,
-                          borderRadius: context.radius.rM,
-                        ),
-                        child: Center(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: s.s3,
-                              vertical: s.s1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: c.surface,
-                              borderRadius: context.radius.rS,
-                            ),
-                            child: Text(
-                              closedLabel!,
-                              style: context.text.labelS,
+                          child: Center(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: s.s3,
+                                vertical: s.s1,
+                              ),
+                              decoration: ShapeDecoration(
+                                color: c.surface,
+                                shape: const StadiumBorder(),
+                              ),
+                              child: Text(
+                                closedLabel!,
+                                style: context.text.labelS,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  Positioned(
-                    left: s.s3,
-                    bottom: -s.s5,
-                    child: LogoAvatar(url: logoUrl, name: name),
-                  ),
-                  if (offer != null)
-                    Positioned(
-                      right: s.s3,
-                      top: s.s3,
-                      child: Prime29Tag(label: offer!, tone: Tone.rewards),
-                    ),
-                ],
-              ),
-              SizedBox(height: s.s6),
-              Row(
-                children: [
-                  Expanded(child: Text(name, style: context.text.titleM)),
-                  if (rating != null) ...[
-                    Icon(Prime29Icons.starFill, size: 14, color: c.saffron),
-                    SizedBox(width: s.s1),
-                    Text(rating!, style: context.text.labelS),
+                    if (offer != null)
+                      Positioned(
+                        left: s.s3,
+                        top: s.s3,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: s.s2,
+                            vertical: 2,
+                          ),
+                          decoration: ShapeDecoration(
+                            color: c.plum,
+                            shape: const StadiumBorder(),
+                          ),
+                          child: Text(
+                            offer!,
+                            style: context.text.labelS.copyWith(
+                              color: c.onPlum,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
-                ],
-              ),
-              SizedBox(height: s.s1),
-              Text(meta, style: context.text.bodyS.copyWith(color: c.inkMuted)),
-            ],
+                ),
+                Padding(
+                  padding: EdgeInsets.all(s.s3),
+                  child: Row(
+                    children: [
+                      LogoAvatar(url: logoUrl, name: name, size: 40),
+                      SizedBox(width: s.s3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: context.text.titleM),
+                            Text(
+                              meta,
+                              style: context.text.bodyS.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (rating != null) ...[
+                        SizedBox(width: s.s2),
+                        Icon(Prime29Icons.starFill, size: 14, color: c.accent),
+                        SizedBox(width: s.s1),
+                        Text(rating!, style: context.text.labelS),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -312,12 +346,18 @@ class CartLineTile extends StatelessWidget {
     this.modifiers,
     this.notes,
     this.unavailable = false,
+    this.imageUrl,
+    this.onQuantityChanged,
     super.key,
   });
 
   final String id;
   final String name;
   final int quantity;
+  final String? imageUrl;
+
+  /// Shows a − n + stepper; 0 removes the line.
+  final ValueChanged<int>? onQuantityChanged;
   final String price;
   final String? modifiers;
   final String? notes;
@@ -347,53 +387,97 @@ class CartLineTile extends StatelessWidget {
           const CustomSemanticsAction(label: 'Remove'): onRemove,
         },
         excludeSemantics: true,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: s.s3),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  constraints: const BoxConstraints(minWidth: 28),
-                  padding: EdgeInsets.symmetric(horizontal: s.s1, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: c.surfaceSunken,
-                    borderRadius: context.radius.rXs,
-                  ),
-                  child: Text(
-                    '$quantity×',
-                    textAlign: TextAlign.center,
-                    style: context.text.labelS,
-                  ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: s.screenPhone,
+            vertical: s.s1 + 2,
+          ),
+          child: Material(
+            color: c.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: context.radius.rM,
+              side: BorderSide(color: c.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.all(s.s3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox.square(
+                      dimension: 56,
+                      child: FoodImage(
+                        url: imageUrl,
+                        fallbackLabel: name,
+                        aspectRatio: 1,
+                        borderRadius: context.radius.rS,
+                      ),
+                    ),
+                    SizedBox(width: s.s3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: s.s2,
+                            children: [
+                              Text(
+                                onQuantityChanged == null
+                                    ? '$quantity× $name'
+                                    : name,
+                                style: context.text.titleS,
+                              ),
+                              Text(price, style: context.text.price),
+                            ],
+                          ),
+                          if (modifiers != null)
+                            Text(
+                              modifiers!,
+                              style: context.text.bodyS.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          if (notes != null)
+                            Text(
+                              '“$notes”',
+                              style: context.text.bodyS.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          if (unavailable)
+                            Text(
+                              'No longer available',
+                              style: context.text.labelS.copyWith(
+                                color: c.chili,
+                              ),
+                            ),
+                          if (onQuantityChanged != null && !unavailable) ...[
+                            SizedBox(height: s.s2),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: SizedBox(
+                                width: 132,
+                                child: BagStepper(
+                                  quantity: quantity,
+                                  suffix: '',
+                                  height: 36,
+                                  onIncrement: () =>
+                                      onQuantityChanged!(quantity + 1),
+                                  onDecrement: () =>
+                                      onQuantityChanged!(quantity - 1),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: s.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: context.text.titleS),
-                      if (modifiers != null)
-                        Text(
-                          modifiers!,
-                          style: context.text.bodyS.copyWith(color: c.inkMuted),
-                        ),
-                      if (notes != null)
-                        Text(
-                          '“$notes”',
-                          style: context.text.bodyS.copyWith(color: c.inkMuted),
-                        ),
-                      if (unavailable)
-                        Text(
-                          'No longer available',
-                          style: context.text.labelS.copyWith(color: c.chili),
-                        ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: s.s3),
-                Text(price, style: context.text.price),
-              ],
+              ),
             ),
           ),
         ),

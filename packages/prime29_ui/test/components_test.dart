@@ -31,14 +31,14 @@ void main() {
       );
       expect(ctx.tokens.tomato, Prime29Colors.light.tomato);
       expect(ctx.space.s4, 16);
-      expect(ctx.radius.m, 14);
+      expect(ctx.radius.m, 18);
       expect(ctx.motion.base.duration, const Duration(milliseconds: 240));
       expect(ctx.text.price.fontFeatures, isNotEmpty);
     });
 
     test('dark theme uses dark paper', () {
       final dark = Prime29Theme.dark();
-      expect(dark.scaffoldBackgroundColor, const Color(0xFF14120F));
+      expect(dark.scaffoldBackgroundColor, const Color(0xFF160A13));
     });
   });
 

@@ -477,7 +477,9 @@ class _Section extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.tokens.surface,
-          borderRadius: context.radius.rL,
+          borderRadius: context.radius.rM,
+          border: Border.all(color: context.tokens.line),
+          boxShadow: context.elevation.e1,
         ),
         child: Padding(
           padding: EdgeInsets.all(s.s4),

@@ -29,7 +29,7 @@ void main() {
       ProviderScope(overrides: overrides, child: const CustomerApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Good evening'), findsOneWidget);
+    expect(find.text('Hey! What are we craving today?'), findsOneWidget);
     expect(find.text("Tony's Pizza"), findsOneWidget);
     expect(find.textContaining(r'$1.99 delivery'), findsOneWidget);
   });

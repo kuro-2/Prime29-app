@@ -13,6 +13,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
+  flutter_svg: ^2.5.1
   material_ui: ^1.13.0
 dev_dependencies:
   alchemist: ^0.15.0
@@ -21,12 +22,12 @@ dev_dependencies:
 
 flutter:
   fonts:
-    - family: Fraunces
+    - family: Baloo2
       fonts:
-        - asset: assets/fonts/Fraunces.ttf
-    - family: Geist
+        - asset: assets/fonts/Baloo2.ttf
+    - family: NunitoSans
       fonts:
-        - asset: assets/fonts/Geist.ttf
+        - asset: assets/fonts/NunitoSans.ttf
     - family: GeistMono
       fonts:
         - asset: assets/fonts/GeistMono.ttf

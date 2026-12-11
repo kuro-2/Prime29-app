@@ -98,8 +98,14 @@ abstract class AppLocalizations {
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
-  /// **'Home'**
+  /// **'Menu'**
   String get navHome;
+
+  /// No description provided for @navBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Bag'**
+  String get navBag;
 
   /// No description provided for @navSearch.
   ///
@@ -128,7 +134,7 @@ abstract class AppLocalizations {
   /// No description provided for @addToCart.
   ///
   /// In en, this message translates to:
-  /// **'Add to cart'**
+  /// **'Add to bag'**
   String get addToCart;
 
   /// No description provided for @checkout.

@@ -276,8 +276,10 @@ class _PhoneBoardState extends ConsumerState<_PhoneBoard> {
   }
 }
 
-/// An [OrderTicketCard] for an order, with live countdown and alert state.
-class TicketFor extends ConsumerWidget {
+/// An [OrderTicketCard] for an order, with live countdown, alert state and
+/// its one next-step button (Accept → Start cooking → Mark ready → Handed
+/// over).
+class TicketFor extends ConsumerStatefulWidget {
   const new({
     required this.order,
     required this.onTap,
@@ -290,11 +292,48 @@ class TicketFor extends ConsumerWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TicketFor> createState() => _TicketForState();
+}
+
+class _TicketForState extends ConsumerState<TicketFor> {
+  bool _busy = false;
+
+  /// Minutes on the ticket before the age pill turns magenta.
+  static const _alertMinutes = 10;
+
+  Future<void> _next(NextStep step) async {
+    final order = widget.order;
+    final store = ref.read(storeStateProvider).value;
+    setState(() => _busy = true);
+    Prime29Haptics.medium();
+    ref.read(acknowledgedProvider.notifier).ack(order.id);
+    final error = await ref
+        .read(boardActionsProvider)
+        .next(
+          order,
+          step,
+          prepMinutes: step == NextStep.accept
+              ? (store?.defaultPrepMinutes ?? 20) +
+                    (store?.busyExtraMinutes ?? 0)
+              : null,
+        );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final order = widget.order;
     final now = ref.watch(boardNowProvider).value ?? DateTime.now();
     final unacked = ref
         .watch(unacknowledgedProvider)
         .any((o) => o.id == order.id);
+    final step = order.status.isActive ? Board.nextStep(order) : null;
+    final age = now.difference(order.createdAt).inMinutes.clamp(0, 999);
     return OrderTicketCard(
       code: '#${order.shortCode}',
       customerName: Board.customerFirstName(order),
@@ -314,8 +353,23 @@ class TicketFor extends ConsumerWidget {
         (:final ok, :final label) => PosSyncBadge(ok: ok, label: label),
         null => null,
       },
-      selected: selected,
-      onTap: onTap,
+      items: [for (final i in order.orderItems) (i.quantity, i.nameSnapshot)],
+      ageLabel: order.status.isActive ? '$age min' : null,
+      ageAlert:
+          order.status.isActive &&
+          order.status != OrderStatus.ready &&
+          age > _alertMinutes,
+      actionLabel: switch (step) {
+        null => null,
+        NextStep.pickedUp => 'Handed over',
+        NextStep.start => 'Start cooking',
+        final s => s.label,
+      },
+      actionSuccess: order.status == OrderStatus.ready,
+      actionBusy: _busy,
+      onAction: step == null ? null : () => unawaited(_next(step)),
+      selected: widget.selected,
+      onTap: widget.onTap,
     );
   }
 }

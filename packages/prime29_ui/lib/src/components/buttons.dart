@@ -3,7 +3,7 @@ import 'package:prime29_ui/src/motion/press_scale.dart';
 import 'package:prime29_ui/src/theme/prime29_theme.dart';
 import 'package:prime29_ui/src/tokens/motion.dart';
 
-/// Primary call to action: Tomato fill, 56 h, `rM`, full width
+/// Primary call to action: magenta pill, 52 h, full width
 /// (DESIGN.md §7). Loading replaces the label with a spinner and keeps the
 /// width. [trailing] shows a price after a middle dot:
 /// "Add to cart · $18.49".
@@ -86,7 +86,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// `ink` 1 px outline, ink label.
+/// Ghost pill: surface fill, 1 px `muted` outline, ink label.
 class SecondaryButton extends StatelessWidget {
   const new({
     required this.label,
@@ -113,7 +113,8 @@ class SecondaryButton extends StatelessWidget {
             expand ? double.infinity : context.space.touchTarget,
             context.space.buttonHeight,
           ),
-          side: BorderSide(color: onPressed == null ? c.line : c.ink),
+          backgroundColor: c.surface,
+          side: BorderSide(color: onPressed == null ? c.line : c.inkMuted),
         ),
         child: _Label(
           label: label,
@@ -152,7 +153,7 @@ class _QuietButtonState extends State<QuietButton> {
     final c = context.tokens;
     final color = widget.onPressed == null
         ? c.inkSubtle
-        : (widget.color ?? c.ink);
+        : (widget.color ?? c.accent);
     return Semantics(
       button: true,
       enabled: widget.onPressed != null,
@@ -184,7 +185,7 @@ class _QuietButtonState extends State<QuietButton> {
   }
 }
 
-/// 48 px circle on `surfaceSunken`.
+/// 48 px round button: blush fill, accent icon.
 class Prime29IconButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -222,7 +223,9 @@ class Prime29IconButton extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 24,
-                color: onPressed == null ? c.inkSubtle : (foreground ?? c.ink),
+                color: onPressed == null
+                    ? c.inkSubtle
+                    : (foreground ?? c.accent),
               ),
             ),
           ),

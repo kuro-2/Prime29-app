@@ -1,8 +1,87 @@
-# DESIGN.md — Prime29 Design System ("Kitchen Table")
+# DESIGN.md — Prime29 Design System ("Pip")
 
-> This is the visual and interaction contract for both apps. Every value here becomes a token in `packages/prime29_ui`. Feature code must never hard-code a colour, size, radius, font or duration.
+> **December 2026 redesign.** The app now follows the QSR "Pip" design system
+> (mostly white, generous space, soft plum shadows, one strong colour, and Pip
+> the talking takeout bag). The section below **supersedes** the colours,
+> type, shape and screen visuals of the original "Kitchen Table" spec that
+> follows it; layout rules, motion, accessibility, voice and component
+> behaviour from the original still apply. Brand name stays **Prime29**.
+
+## Pip system (current)
+
+### Colour tokens (`Prime29Colors`)
+
+| Design name | Token | Light | Dark |
+|---|---|---|---|
+| ground | `paper` / `ground` | #FFFFFF | #160A13 |
+| surface | `surface` | #FFFFFF | #24121F |
+| blush | `blush` (= `surfaceSunken`, `tomatoTint`) | #FDF0F7 | #33172B |
+| ink | `ink` | #240A1D | #FDEEF7 |
+| muted | `inkMuted` / `muted` | #6D5566 | #C7AABD |
+| line | `line` | #F1DBE8 | #432539 |
+| magenta (fills) | `magenta` (= `tomato`) | #C2107A | #C2107A |
+| accent (text/icons) | `accent` | #C2107A | #FF7CC4 |
+| plum (premium panels) | `plum` | #3B0A2C | #4A1239 |
+| success | `success` (= `basil`) | #146C3C | #5FCE8E |
+
+Old token names stay as aliases so every screen picked up the new palette.
+Saffron, chili and sky remain for warnings, errors and scheduled states.
+
+### Type
+
+Baloo 2 (display: titles, headings, prices) + Nunito Sans (body), both
+bundled (OFL) in `prime29_ui/assets/fonts`.
+title 26/30 800 · heading 18/24 700 · body 15/21 600 · caption 13/17 600 ·
+price 18 800 display face with tabular figures · card title 14/18 800.
+
+### Shape, space, elevation
+
+Spacing 4/8/12/16 (screen padding 16)/24 (between sections). Radius: 12
+buttons & thumbnails (`radius.s`), 18 cards & bubbles (`radius.m`), 28 sheets
+(`radius.l`), pills everywhere for buttons and toggles. Card = surface, 1 px
+line, radius 18, shadow `0 6 18 plum@8%` (`elevation.e1`). Scrim #1A0614AA.
+
+### Components (all in `prime29_ui`)
+
+- **Buttons:** magenta pill (48+ tall), ghost pill (surface + muted border),
+  accent text buttons.
+- **PipMascot / PipStage** — Pip in 4 moods (happy, excited, cooking, sorry),
+  idles with a bob and blink, talks while its line types out (28 ms/char),
+  jumps with confetti when food goes in the bag. One Pip per screen, customer
+  app only, lines under 70 characters. Reduced motion: still Pip, full line
+  at once, no confetti.
+- **FoodArt** — the design's burger/chicken/fries/shake illustrations plus a
+  pizza slice and taco in the same style; the fallback for every missing
+  food photo (`foodKindFor(name)` picks one).
+- **LocationRow, SearchPill, OfferHeroCard (306×168; plum / magenta / blush),
+  PageDots, CategoryCircle, PillButton, showChoiceSheet (sort), FoodCard
+  (blush image well, tag, calories beside price, Add + → BagStepper), BagBar
+  (plum, radius 22, progress to the next offer), Chooser (blush + accent when
+  selected), Box.**
+- **OrderTicketCard** (kitchen): #code in the display face, age pill (magenta
+  after 10 min), item rows with food art, one full-width action; the Ready
+  column's action is success green.
+
+### Screens
+
+- **Customer nav:** Menu, Bag, Orders, Rewards, Account (line icons; accent
+  when active; Android adds a blush pill behind the active icon).
+- **Home:** location row → Pip stage → search pill → offer carousel with dots
+  → category circles (from the cuisines nearby) → "Popular near you" + Sort
+  → restaurant cards.
+- **Restaurant menu:** cover, info, Pip stage with Sort, sticky category
+  chips, each section a 2-column (3–4 on tablets) FoodCard grid. Plum bag bar
+  at the bottom whenever the bag has items.
+- **Bag:** Pickup/Delivery chooser, boxed lines with steppers, promo/rewards,
+  totals, Checkout. Empty bag shows a sorry Pip.
+- **Checkout:** boxed sections, tip pills, "Place order · $x".
+- **Rewards:** plum card with a 40 px points number and progress ring.
+- **Merchant board:** New / Cooking / Ready columns on blush, ticket cards as
+  above.
 
 ---
+
+# Original spec ("Kitchen Table") — still applies where not superseded above
 
 ## 0. The idea
 

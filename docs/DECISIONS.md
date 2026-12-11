@@ -158,3 +158,15 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Force update** uses the `min_app_version` flag: `{"ios": <build>, "android": <build>, "ios_url"?: ..., "android_url"?: ...}`, compared with the platform build number. A missing payload or a failed lookup never blocks anyone; web is never blocked.
 - **Analytics** goes straight to PostHog's capture API (no native SDK, no ATT prompt needed): only the Supabase user id or a random install id, never names, emails, phones or addresses. Without `POSTHOG_KEY` nothing is sent. Events: view_item, add_to_cart, begin_checkout, purchase, reward_redeemed.
 - **Legal pages** are linked at prime29.com/legal/privacy and /terms; those pages must exist before launch.
+
+
+## Redesign — "Pip" design system (Dec 2026)
+
+- **Adopted the client's QSR "Pip" design system** (folder "QSR food ordering design system") for both apps; DESIGN.md has a new top section that supersedes the old colours/type/shapes. Brand name stays **Prime29** (the design's "Pip's" is the placeholder brand); Pip stays as the mascot.
+- **Token aliasing instead of renaming:** design names (`magenta`, `blush`, `plum`, `accent`, `success`) were added to `Prime29Colors` and the long-standing names (`tomato`, `surfaceSunken`, `basil`…) map onto them, so every existing screen switched palette without touching feature code.
+- **Fonts:** Fraunces/Geist replaced by Baloo 2 + Nunito Sans (OFL, bundled, downloaded from google/fonts with the user's approval).
+- **Multi-restaurant kept.** The design is a single-store app; its home layout became our Home (offers, categories, restaurants) and its menu grid became the restaurant page. Pickup method "Counter / Curbside / Drive-thru" is not in the data model, so the bag's chooser is Pickup / Delivery.
+- **Nav:** Menu, Bag, Orders, Rewards, Account. Search moved to the home search pill (the Search branch still exists for deep links); Bag and Account tabs push their screens.
+- **Bag bar nudge** shows the restaurant's next offer threshold ("Add $x to unlock …") from the active offers; it's an estimate — the server still decides at checkout.
+- **Kitchen tickets get one-tap actions** on the board (Accept uses the store's default prep time + busy minutes); rejecting, adjusting and custom prep times stay in the order detail panel.
+- **Widget tests run with reduced motion** (helpers.usePhone), because Pip idles forever otherwise and pumpAndSettle would never settle.

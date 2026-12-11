@@ -55,7 +55,7 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Required · Choose 1'), findsOneWidget);
-    await tester.tap(find.text('Add to cart'));
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
     expect(find.text('Required · Choose 1 · Choose 1'), findsOneWidget);
     expect(container.read(cartControllerProvider), isNull);
@@ -63,7 +63,7 @@ void main() {
     await tester.tap(find.text('Large'));
     await tester.pumpAndSettle();
     expect(find.text(r'$17.99'), findsOneWidget);
-    await tester.tap(find.text('Add to cart'));
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
 
     final cart = container.read(cartControllerProvider)!;

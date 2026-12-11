@@ -10,13 +10,13 @@ extension on Tone {
   (Color bg, Color fg, IconData? icon) colors(BuildContext context) {
     final c = context.tokens;
     return switch (this) {
-      Tone.neutral => (c.surfaceSunken, c.ink, null),
-      Tone.info => (c.skyTint, c.ink, Prime29Icons.info),
+      Tone.neutral => (c.blush, c.ink, null),
+      Tone.info => (c.blush, c.ink, Prime29Icons.info),
       Tone.success => (c.basilTint, c.ink, Prime29Icons.checkCircle),
       Tone.warning => (c.saffronTint, c.ink, Prime29Icons.warning),
       Tone.error => (c.chiliTint, c.ink, Prime29Icons.error),
       Tone.accent => (c.tomatoTint, c.ink, null),
-      Tone.rewards => (c.saffronTint, c.ink, Prime29Icons.coins),
+      Tone.rewards => (c.blush, c.ink, Prime29Icons.coins),
     };
   }
 }
@@ -139,7 +139,7 @@ class InfoBanner extends StatelessWidget {
   }
 }
 
-/// Illustration + Fraunces headline + one line of body + one action.
+/// Illustration + Baloo 2 headline + one line of body + one action.
 class EmptyState extends StatelessWidget {
   const new({
     required this.title,
@@ -176,7 +176,7 @@ class EmptyState extends StatelessWidget {
                 color: c.tomatoTint,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 40, color: c.tomato),
+              child: Icon(icon, size: 40, color: c.accent),
             ),
           SizedBox(height: context.space.s5),
           Text(
