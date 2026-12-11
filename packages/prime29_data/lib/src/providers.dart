@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prime29_data/src/analytics/analytics.dart';
 import 'package:prime29_data/src/maps/maps_loader.dart';
 import 'package:prime29_data/src/repositories/admin_repository.dart';
+import 'package:prime29_data/src/repositories/app_repository.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
 import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
@@ -69,3 +71,11 @@ final opsRepositoryProvider = Provider<OpsRepository>(
 final adminRepositoryProvider = Provider<AdminRepository>(
   (ref) => AdminRepository(ref.watch(supabaseClientProvider)),
 );
+
+final appRepositoryProvider = Provider<AppRepository>(
+  (ref) => AppRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Product analytics. The apps override this with a keyed instance in
+/// bootstrap; the default never sends anything (tests, missing key).
+final analyticsProvider = Provider<Analytics>((ref) => Analytics(apiKey: ''));

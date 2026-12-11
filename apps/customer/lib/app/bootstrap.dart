@@ -1,5 +1,6 @@
 import 'package:customer/app/providers.dart';
 import 'package:customer/features/checkout/application/payment_gateway.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_core/prime29_core.dart';
@@ -20,6 +21,16 @@ Future<void> bootstrap(Widget Function() builder) async {
     overrides: [
       appConfigProvider.overrideWithValue(config),
       prefsProvider.overrideWithValue(prefs),
+      analyticsProvider.overrideWithValue(
+        Analytics(
+          apiKey: config.posthogKey,
+          superProperties: {
+            'app': 'customer',
+            'env': config.env.name,
+            'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+          },
+        ),
+      ),
     ],
     child: builder(),
   );

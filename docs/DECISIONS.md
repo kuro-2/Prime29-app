@@ -149,3 +149,12 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Price changes are audited by trigger** (items, modifiers, location overrides), including Toast syncs (actor shows as "System").
 - **Platform admin** = `app_metadata.platform_admin = true` (only settable with the service key). `/admin` is a route in the merchant web app; every admin RPC re-checks the claim, and `merchant_order_action` lets admins refund any order.
 - **Feature flags** live in `feature_flags` (readable by everyone, writable by admins). `min_app_version` drives force-update (P10).
+
+## P10 — Privacy, force update, analytics
+
+- **Account deletion keeps orders, anonymised.** Restaurants need past orders for tax and accounting, so `anonymize_user_orders` strips name, phone, street, curbside details and instructions (city/state/ZIP stay for sales-tax records) and unlinks the order. Everything else (profile, addresses, devices, loyalty, ratings, tickets) is deleted with the auth user, and the Stripe customer (saved cards) is deleted too.
+- **Deletion is blocked** while an order is in progress, or when the user is a restaurant's only owner (they must hand over first).
+- **Data export** is the `export_my_data()` RPC; the app shares it as a JSON file.
+- **Force update** uses the `min_app_version` flag: `{"ios": <build>, "android": <build>, "ios_url"?: ..., "android_url"?: ...}`, compared with the platform build number. A missing payload or a failed lookup never blocks anyone; web is never blocked.
+- **Analytics** goes straight to PostHog's capture API (no native SDK, no ATT prompt needed): only the Supabase user id or a random install id, never names, emails, phones or addresses. Without `POSTHOG_KEY` nothing is sent. Events: view_item, add_to_cart, begin_checkout, purchase, reward_redeemed.
+- **Legal pages** are linked at prime29.com/legal/privacy and /terms; those pages must exist before launch.

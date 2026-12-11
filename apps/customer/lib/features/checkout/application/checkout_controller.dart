@@ -117,6 +117,14 @@ class CheckoutController extends Notifier<CheckoutState> {
       ..listen(cartControllerProvider, (_, _) => unawaited(refresh()))
       ..listen(fulfillmentProvider, (_, _) => unawaited(refresh()));
     unawaited(Future.microtask(refresh));
+    final cart = ref.read(cartControllerProvider);
+    if (cart != null && cart.lines.isNotEmpty) {
+      ref.read(analyticsProvider).track(AnalyticsEvent.beginCheckout, {
+        'restaurant_id': cart.restaurantId,
+        'mode': cart.mode.name,
+        'items': cart.lines.length,
+      });
+    }
     return CheckoutState(idempotencyKey: _uuid.v4());
   }
 
@@ -189,6 +197,24 @@ class CheckoutController extends Notifier<CheckoutState> {
     return null;
   }
 
+  void _trackPurchase(QuoteRequest request, String orderId) {
+    final analytics = ref.read(analyticsProvider)
+      ..track(AnalyticsEvent.purchase, {
+        'order_id': orderId,
+        'restaurant_id': request.cart.restaurantId,
+        'mode': request.cart.mode.name,
+        'value_cents': state.quote?.totalCents,
+        'currency': 'USD',
+      });
+    if (request.cart.rewardId case final reward?) {
+      analytics.track(AnalyticsEvent.rewardRedeemed, {
+        'reward_id': reward,
+        'order_id': orderId,
+        'restaurant_id': request.cart.restaurantId,
+      });
+    }
+  }
+
   Future<PlaceResult> place(CheckoutDetails d) async {
     final request = _request();
     final token = state.token;
@@ -243,6 +269,7 @@ class CheckoutController extends Notifier<CheckoutState> {
           final paid = await ref.read(paymentGatewayProvider).pay(payment);
           switch (paid) {
             case PaymentSucceeded():
+              _trackPurchase(request, orderId);
               ref.read(cartControllerProvider.notifier).clear();
               state = state.copyWith(idempotencyKey: _uuid.v4());
               return Placed(orderId: orderId, shortCode: shortCode);

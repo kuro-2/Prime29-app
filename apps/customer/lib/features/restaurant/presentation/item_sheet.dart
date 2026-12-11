@@ -56,6 +56,17 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
       itemSheetControllerProvider(widget.item, editing: widget.editing);
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.editing == null) {
+      ref.read(analyticsProvider).track(AnalyticsEvent.viewItem, {
+        'item_id': widget.item.id,
+        'restaurant_id': widget.data.restaurant.id,
+      });
+    }
+  }
+
+  @override
   void dispose() {
     for (final s in _shakers.values) {
       s.dispose();

@@ -81,6 +81,40 @@ class AuthRepository {
     return Profile.fromJson(row);
   });
 
+  /// CCPA export: everything we hold about the signed-in user (JSON).
+  Future<Result<Map<String, dynamic>>> exportMyData() => guard(() async {
+    final data = await _db.rpc<dynamic>('export_my_data');
+    return (data as Map).cast<String, dynamic>();
+  });
+
+  /// Why the account can't be deleted yet (empty = it can). Codes:
+  /// `active_order`, `sole_owner`.
+  Future<Result<List<String>>> deletionBlockers() => guard(() async {
+    final data = await _db.rpc<dynamic>('account_deletion_blockers');
+    return [for (final b in (data as List? ?? const [])) b as String];
+  });
+
+  /// Deletes the account for good (orders are kept, anonymised, for the
+  /// restaurants' records), then signs out locally.
+  Future<Result<void>> deleteAccount() => guard(() async {
+    try {
+      await _db.functions.invoke(
+        'delete_account',
+        body: const {'confirm': 'DELETE'},
+      );
+    } on FunctionException catch (e) {
+      final d = e.details;
+      final err = d is Map && d['error'] is Map ? d['error'] as Map : null;
+      final message = err?['message'] as String?;
+      if (e.status == 409 && message != null) throw ValidationFailure(message);
+      if (e.status == 401) {
+        throw const AuthFailure('Sign in again to delete your account.');
+      }
+      throw UnknownFailure(cause: e);
+    }
+    await _auth.signOut();
+  });
+
   /// Merchant app: the restaurants this user works at.
   Future<Result<List<Membership>>> myMemberships() => guard(() async {
     final uid = _auth.currentUser?.id;

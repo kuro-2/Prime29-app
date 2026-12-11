@@ -461,3 +461,6 @@ import_map = "./functions/deno.json"
 
 [functions.toast_connect]
 import_map = "./functions/deno.json"
+
+[functions.delete_account]
+import_map = "./functions/deno.json"

@@ -4,6 +4,7 @@ import 'package:customer/features/restaurant/application/restaurant_providers.da
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_core/prime29_core.dart';
+import 'package:prime29_data/prime29_data.dart';
 import 'package:prime29_ui/prime29_ui.dart';
 
 /// Adds [line] for the page's restaurant. Asks before replacing a cart from
@@ -45,6 +46,12 @@ Future<bool> addLineToCart(
     );
   }
   Prime29Haptics.success();
+  ref.read(analyticsProvider).track(AnalyticsEvent.addToCart, {
+    'item_id': line.itemId,
+    'restaurant_id': data.restaurant.id,
+    'quantity': line.quantity,
+    'value_cents': line.unitEstimateCents * line.quantity,
+  });
   if (from != null && thumbnail != null && context.mounted) {
     final overlayContext = context;
     // The bar may appear on this frame for the first item: wait a frame.
