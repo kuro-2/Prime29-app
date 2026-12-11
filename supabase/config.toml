@@ -409,26 +409,55 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 
 # Called by Stripe (signature-verified) and by pg_cron (x-cron-secret), not by users.
 [functions.stripe_webhook]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.order_jobs]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 # Called by DoorDash (Authorization header secret), not by users.
 [functions.delivery_webhook]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.toast_webhook]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.toast_order_push]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.toast_menu_sync]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.toast_stock_sync]
+import_map = "./functions/deno.json"
 verify_jwt = false
 
 [functions.toast_reconcile]
+import_map = "./functions/deno.json"
 verify_jwt = false
+
+[functions.customer_order_action]
+import_map = "./functions/deno.json"
+
+[functions.delivery_dispatch]
+import_map = "./functions/deno.json"
+
+[functions.merchant_order_action]
+import_map = "./functions/deno.json"
+
+[functions.place_order]
+import_map = "./functions/deno.json"
+
+[functions.quote_order]
+import_map = "./functions/deno.json"
+
+[functions.stripe_connect_onboarding]
+import_map = "./functions/deno.json"
+
+[functions.toast_connect]
+import_map = "./functions/deno.json"
