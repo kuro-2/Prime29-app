@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prime29_data/src/maps/maps_loader.dart';
+import 'package:prime29_data/src/repositories/admin_repository.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
 import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
 import 'package:prime29_data/src/repositories/loyalty_repository.dart';
 import 'package:prime29_data/src/repositories/merchant_repository.dart';
+import 'package:prime29_data/src/repositories/ops_repository.dart';
 import 'package:prime29_data/src/repositories/orders_repository.dart';
 import 'package:prime29_data/src/repositories/places_client.dart';
 import 'package:prime29_data/src/repositories/restaurant_repository.dart';
@@ -58,4 +60,12 @@ final merchantRepositoryProvider = Provider<MerchantRepository>(
 
 final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
   (ref) => LoyaltyRepository(ref.watch(supabaseClientProvider)),
+);
+
+final opsRepositoryProvider = Provider<OpsRepository>(
+  (ref) => OpsRepository(ref.watch(supabaseClientProvider)),
+);
+
+final adminRepositoryProvider = Provider<AdminRepository>(
+  (ref) => AdminRepository(ref.watch(supabaseClientProvider)),
 );

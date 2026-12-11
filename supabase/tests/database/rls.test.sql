@@ -200,7 +200,7 @@ select lives_ok($$ update items set base_price_cents = 1599 where id = '32000000
 select lives_ok($$ insert into promotions (restaurant_id, name, type, value, code)
   values ('10000000-0000-0000-0000-00000000000a', 'New', 'amount_off', 200, 'NEW2') $$, 'manager creates promo');
 select is((select count(*)::int from promotions where restaurant_id::text like '10000000%'), 3, 'manager sees code promos');
-select is((select count(*)::int from audit_log), 1, 'manager reads audit log');
+select is((select count(*)::int from audit_log), 2, 'manager reads audit log (incl. the price change)');
 select is((select count(*)::int from loyalty_accounts), 2, 'manager sees program accounts');
 select lives_ok($$ update ratings set reply = 'Thanks!' where order_id = '40000000-0000-0000-0000-0000000000d1' $$,
   'manager replies to rating');

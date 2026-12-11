@@ -129,10 +129,17 @@ async function deliver(
   }
   if (row.channel === "email") {
     if (!msg.email || !emailConfigured()) return "skipped";
-    const { data: p } = await db.from("profiles").select("email").eq("id", row.user_id)
-      .maybeSingle();
-    if (!p?.email) return "skipped";
-    await sendEmail(p.email, msg.email.subject, msg.email.html, msg.email.text);
+    // Staff invites go to an address that may not have an account yet.
+    let to: string | undefined;
+    if (row.user_id) {
+      const { data: p } = await db.from("profiles").select("email").eq("id", row.user_id)
+        .maybeSingle();
+      to = p?.email;
+    } else if (row.template === "staff_invite") {
+      to = typeof row.payload?.to === "string" ? row.payload.to : undefined;
+    }
+    if (!to) return "skipped";
+    await sendEmail(to, msg.email.subject, msg.email.html, msg.email.text);
     return "sent";
   }
   return "skipped";

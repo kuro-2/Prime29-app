@@ -282,6 +282,30 @@ export function renderAccount(template: string, p: Record<string, unknown>): Ren
           body: `Your friend placed their first order at ${r}. Thanks for sharing!`,
         },
       };
+    case "support_reply": {
+      const extras = [
+        Number(p.refund_cents ?? 0) > 0
+          ? `${usd(Number(p.refund_cents))} is on its way back to your card (5–10 business days).`
+          : "",
+        Number(p.points ?? 0) > 0 ? `We added ${fmtPts(p.points)} points to your account.` : "",
+      ].filter(Boolean).join(" ");
+      const order = p.short_code ? ` about order #${p.short_code}` : "";
+      const text = `${r} replied${order}:\n\n${p.reply}${extras ? `\n\n${extras}` : ""}`;
+      return {
+        push: { title: `${r} replied`, body: String(p.reply ?? "").slice(0, 140) },
+        email: mail(`${r} replied to your message`, text),
+      };
+    }
+    case "staff_invite": {
+      const role = String(p.role ?? "staff");
+      const who = p.inviter ? `${p.inviter} invited you` : "You're invited";
+      const site = Deno.env.get("PUBLIC_SITE_URL") || "https://app.prime29.com";
+      const text =
+        `${who} to join ${r} on Prime29 as ${role === "staff" ? "staff" : `a ${role}`}.\n\n` +
+        `Sign in to the Prime29 Merchant app (or ${site}) with this email address ` +
+        `to accept. The invite expires in 14 days.`;
+      return { email: mail(`Join ${r} on Prime29`, text) };
+    }
     default:
       return {};
   }

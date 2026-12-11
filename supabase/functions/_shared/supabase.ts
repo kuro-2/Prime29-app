@@ -27,6 +27,11 @@ export async function requireUser(req: Request): Promise<User> {
   return user;
 }
 
+/** Platform staff: `app_metadata.platform_admin` is only settable with the service key. */
+export function isPlatformAdmin(user: User): boolean {
+  return (user.app_metadata as Record<string, unknown> | undefined)?.platform_admin === true;
+}
+
 /** Throws a 500 HttpError when a query failed. */
 export function must<T>(
   res: { data: T | null; error: { message: string } | null },

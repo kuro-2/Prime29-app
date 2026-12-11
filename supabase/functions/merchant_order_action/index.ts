@@ -2,7 +2,7 @@
 // (enforced in SQL), reject/cancel with automatic refunds, partial refunds.
 import { z } from "zod";
 import { handler, HttpError, json, parseBody } from "../_shared/http.ts";
-import { adminClient, must, requireUser } from "../_shared/supabase.ts";
+import { adminClient, isPlatformAdmin, must, requireUser } from "../_shared/supabase.ts";
 import { processOrderRefunds } from "../_shared/refund.ts";
 import { afterTransition } from "../_shared/hooks.ts";
 import { registerDeliveryHooks } from "../_shared/delivery/dispatch.ts";
@@ -54,7 +54,9 @@ Deno.serve(handler(async (req) => {
     "order",
   ) as any;
   if (!order) throw new HttpError(404, "not_found", "We couldn't find that order.");
-  const role = must(
+  // Platform admins (server-set app_metadata, never user_metadata) act as
+  // owners for platform refunds and support escalations (PRD §9).
+  const role = isPlatformAdmin(user) ? "owner" : must(
     await db.rpc("member_role_for", { p_user: user.id, p_location: order.location_id }),
     "role",
   ) as Role | null;

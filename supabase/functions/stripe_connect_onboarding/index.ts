@@ -7,7 +7,7 @@ import { stripe, stripeConfigured } from "../_shared/stripe.ts";
 
 const schema = z.object({
   restaurant_id: z.string().uuid(),
-  action: z.enum(["onboard", "dashboard", "refresh_status"]).default("onboard"),
+  action: z.enum(["onboard", "dashboard", "refresh_status", "payouts"]).default("onboard"),
 });
 
 Deno.serve(handler(async (req) => {
@@ -32,6 +32,20 @@ Deno.serve(handler(async (req) => {
       .single(),
     "restaurant",
   ) as any;
+
+  if (body.action === "payouts") {
+    if (!r.stripe_account_id) return json({ payouts: [] });
+    const list = await stripe().payouts.list({ limit: 20 }, { stripeAccount: r.stripe_account_id });
+    return json({
+      payouts: list.data.map((p: any) => ({
+        id: p.id,
+        amount_cents: p.amount,
+        status: p.status,
+        arrival_date: new Date(p.arrival_date * 1000).toISOString(),
+        created: new Date(p.created * 1000).toISOString(),
+      })),
+    });
+  }
 
   let accountId: string = r.stripe_account_id;
   if (!accountId) {

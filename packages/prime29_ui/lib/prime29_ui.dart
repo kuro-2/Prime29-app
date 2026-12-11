@@ -2,6 +2,7 @@
 library;
 
 export 'src/components/buttons.dart';
+export 'src/components/charts.dart';
 export 'src/components/containers.dart';
 export 'src/components/customer_cards.dart';
 export 'src/components/feedback.dart';

@@ -320,4 +320,48 @@ void main() {
       ),
     },
   );
+
+  prime29GoldenTest(
+    'charts',
+    fileName: 'charts',
+    scenarios: {
+      'columns': () => const ChartCard(
+        title: 'Sales by hour',
+        subtitle: 'Busiest 6 PM',
+        child: ColumnChart(
+          values: [0, 0, 2, 5, 9, 4, 3, 7, 12, 8, 2, 0],
+          labels: ['11 AM', '', '', '', '', '', '5 PM', '', '', '', '', ''],
+          semanticLabel: 'Sales by hour, busiest at 6 PM',
+        ),
+      ),
+      'ranked': () => const ChartCard(
+        title: 'Top items',
+        child: RankedBars(
+          entries: [
+            ('Pepperoni', 4500, r'$45.00'),
+            ('Garlic knots', 1800, r'$18.00'),
+            ('Soda', 600, r'$6.00'),
+          ],
+        ),
+      ),
+      'split': () => const ChartCard(
+        title: 'Delivery vs pickup',
+        child: SplitBar(
+          segments: [('Delivery', 6), ('Pickup', 3), ('Curbside', 1)],
+        ),
+      ),
+      'spark': () => const ChartCard(
+        title: 'Loyalty share',
+        trailing: Text('42%'),
+        child: Sparkline(
+          values: [0.3, 0.35, 0.32, 0.4, 0.42, 0.38, 0.45],
+          semanticLabel: 'Loyalty share rising to 45%',
+        ),
+      ),
+      'empty': () => const ChartCard(
+        title: 'Delivery vs pickup',
+        child: SplitBar(segments: [('Delivery', 0), ('Pickup', 0)]),
+      ),
+    },
+  );
 }

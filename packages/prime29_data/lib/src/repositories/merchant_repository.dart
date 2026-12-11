@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:prime29_core/prime29_core.dart';
+import 'package:prime29_data/src/repositories/ops_repository.dart';
 import 'package:prime29_data/src/repositories/orders_repository.dart';
 import 'package:prime29_data/src/repositories/restaurant_repository.dart';
 import 'package:prime29_data/src/supabase/failures.dart';
@@ -249,6 +250,18 @@ class MerchantRepository {
       'action': dashboard ? 'dashboard' : 'onboard',
     });
     return res['url'] as String;
+  });
+
+  /// Recent Stripe payouts to the restaurant's bank (owners).
+  Future<Result<List<Payout>>> payouts(String restaurantId) => guard(() async {
+    final res = await _invoke('stripe_connect_onboarding', {
+      'restaurant_id': restaurantId,
+      'action': 'payouts',
+    });
+    return [
+      for (final p in res['payouts'] as List? ?? const [])
+        Payout.fromJson((p as Map).cast<String, dynamic>()),
+    ];
   });
 
   // ---------------------------------------------------------------- orders
