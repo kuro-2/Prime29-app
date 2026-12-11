@@ -1,5 +1,6 @@
 import 'package:customer/app/router.dart';
 import 'package:customer/features/cart/application/cart_controller.dart';
+import 'package:customer/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,11 +19,11 @@ class MainShell extends ConsumerWidget {
 
   final StatefulNavigationShell shell;
 
-  static const List<(IconData, IconData, String)> _tabs = [
-    (Prime29Icons.home, Prime29Icons.homeFill, 'Home'),
-    (Prime29Icons.search, Prime29Icons.searchFill, 'Search'),
-    (Prime29Icons.orders, Prime29Icons.ordersFill, 'Orders'),
-    (Prime29Icons.rewards, Prime29Icons.rewardsFill, 'Rewards'),
+  static List<(IconData, IconData, String)> _tabs(AppLocalizations l) => [
+    (Prime29Icons.home, Prime29Icons.homeFill, l.navHome),
+    (Prime29Icons.search, Prime29Icons.searchFill, l.navSearch),
+    (Prime29Icons.orders, Prime29Icons.ordersFill, l.navOrders),
+    (Prime29Icons.rewards, Prime29Icons.rewardsFill, l.navRewards),
   ];
 
   @override
@@ -61,7 +62,9 @@ class MainShell extends ConsumerWidget {
               shell.goBranch(i, initialLocation: i == shell.currentIndex);
             },
             destinations: [
-              for (final (icon, selected, label) in _tabs)
+              for (final (icon, selected, label) in _tabs(
+                AppLocalizations.of(context),
+              ))
                 NavigationDestination(
                   icon: Icon(icon),
                   selectedIcon: Icon(selected),

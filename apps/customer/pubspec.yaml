@@ -17,12 +17,15 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.0.4
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_stripe: ^16.0.0
   geolocator: ^14.2.0
   go_router: ^18.2.0
   google_maps_flutter: ^2.20.1
   google_sign_in: ^7.2.0
+  intl: ^0.20.3
   material_ui: ^1.13.0
   package_info_plus: ^10.2.2
   prime29_core: any
@@ -46,4 +49,5 @@ dev_dependencies:
   riverpod_generator: ^4.0.10
 
 flutter:
+  generate: true
   uses-material-design: true

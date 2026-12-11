@@ -45,16 +45,24 @@ class FoodImage extends StatelessWidget {
       ),
     );
     final sunken = ColoredBox(color: c.surfaceSunken);
-    var image = url == null || url!.isEmpty
+    Widget image = url == null || url!.isEmpty
         ? placeholder
-        : CachedNetworkImage(
-            imageUrl: url!,
-            fit: BoxFit.cover,
-            fadeInDuration: context.reduceMotion
-                ? Duration.zero
-                : context.motion.imageFade,
-            placeholder: (_, _) => sunken,
-            errorWidget: (_, _, _) => placeholder,
+        : LayoutBuilder(
+            // Decode at the size we draw, not the photo's full resolution
+            // (keeps long menus smooth and memory low).
+            builder: (context, box) => CachedNetworkImage(
+              imageUrl: url!,
+              fit: BoxFit.cover,
+              memCacheWidth: decodeWidth(
+                box.maxWidth,
+                MediaQuery.devicePixelRatioOf(context),
+              ),
+              fadeInDuration: context.reduceMotion
+                  ? Duration.zero
+                  : context.motion.imageFade,
+              placeholder: (_, _) => sunken,
+              errorWidget: (_, _, _) => placeholder,
+            ),
           );
     image = ClipRRect(
       borderRadius: borderRadius ?? context.radius.rM,
@@ -109,7 +117,21 @@ class LogoAvatar extends StatelessWidget {
                 ),
               ),
             )
-          : CachedNetworkImage(imageUrl: url!, fit: BoxFit.cover),
+          : CachedNetworkImage(
+              imageUrl: url!,
+              fit: BoxFit.cover,
+              memCacheWidth: decodeWidth(
+                size,
+                MediaQuery.devicePixelRatioOf(context),
+              ),
+            ),
     );
   }
+}
+
+/// Pixel width to decode an image drawn [logicalWidth] wide, or null when
+/// the width is unbounded (then the full image is decoded).
+int? decodeWidth(double logicalWidth, double devicePixelRatio) {
+  if (!logicalWidth.isFinite || logicalWidth <= 0) return null;
+  return (logicalWidth * devicePixelRatio).ceil();
 }

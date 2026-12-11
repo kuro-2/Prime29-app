@@ -1,0 +1,16 @@
+{
+  "@@locale": "es",
+  "navHome": "Inicio",
+  "navSearch": "Buscar",
+  "navOrders": "Pedidos",
+  "navRewards": "Recompensas",
+  "navAccount": "Cuenta",
+  "addToCart": "Agregar al carrito",
+  "checkout": "Pagar",
+  "placeOrder": "Hacer pedido",
+  "trackOrder": "Seguir pedido",
+  "deleteAccount": "Eliminar mi cuenta",
+  "downloadData": "Descargar mis datos",
+  "pointsBalance": "{points} puntos",
+  "orderReadyAt": "Listo alrededor de las {time}"
+}

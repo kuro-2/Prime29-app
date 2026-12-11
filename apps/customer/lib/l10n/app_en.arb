@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navOrders": "Orders",
+  "navRewards": "Rewards",
+  "navAccount": "Account",
+  "addToCart": "Add to cart",
+  "checkout": "Checkout",
+  "placeOrder": "Place order",
+  "trackOrder": "Track order",
+  "deleteAccount": "Delete my account",
+  "downloadData": "Download my data",
+  "pointsBalance": "{points} points",
+  "@pointsBalance": {
+    "placeholders": { "points": { "type": "int", "format": "decimalPattern" } }
+  },
+  "orderReadyAt": "Ready around {time}",
+  "@orderReadyAt": {
+    "placeholders": { "time": { "type": "String" } }
+  }
+}
