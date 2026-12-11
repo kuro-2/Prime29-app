@@ -862,9 +862,8 @@ class Chooser<T> extends StatelessWidget {
                 duration: context.reduceMotion
                     ? Duration.zero
                     : context.motion.quick.duration,
-                constraints: BoxConstraints(minHeight: s.touchTarget - 4),
-                padding: EdgeInsets.symmetric(horizontal: s.s4),
-                alignment: Alignment.center,
+                // Hugs its label; 12 + 20 + 12 keeps a 44 px tap height.
+                padding: EdgeInsets.symmetric(horizontal: s.s4, vertical: s.s3),
                 decoration: ShapeDecoration(
                   color: o == selected ? c.blush : c.surface,
                   shape: StadiumBorder(
