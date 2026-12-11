@@ -26,24 +26,44 @@ class MerchantShell extends ConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= sideNavBreakpoint;
     final newCount = ref.watch(unacknowledgedProvider).length;
-    final destinations = [
-      NavDestination(
-        label: 'Orders',
-        icon: Prime29Icons.orders,
-        badge: newCount == 0 ? null : newCount,
+    final manager = canManage(ref.watch(effectiveRoleProvider));
+    // (branch index, destination). Customers & Reports are manager+.
+    final tabs = <(int, NavDestination)>[
+      (
+        0,
+        NavDestination(
+          label: 'Orders',
+          icon: Prime29Icons.orders,
+          badge: newCount == 0 ? null : newCount,
+        ),
       ),
-      const NavDestination(label: 'Menu', icon: Prime29Icons.food),
-      const NavDestination(label: 'More', icon: Prime29Icons.settings),
+      (1, const NavDestination(label: 'Menu', icon: Prime29Icons.food)),
+      if (manager) ...[
+        (
+          2,
+          const NavDestination(
+            label: 'Customers',
+            icon: Prime29Icons.customers,
+          ),
+        ),
+        (3, const NavDestination(label: 'Reports', icon: Prime29Icons.reports)),
+      ],
+      (4, const NavDestination(label: 'More', icon: Prime29Icons.settings)),
     ];
+    final destinations = [for (final (_, d) in tabs) d];
+    final selected = tabs
+        .indexWhere((t) => t.$1 == shell.currentIndex)
+        .clamp(0, tabs.length - 1);
 
-    void go(int i) =>
-        shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    void goBranch(int branch) =>
+        shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+    void go(int i) => goBranch(tabs[i].$1);
 
     final body = BoardAlarm(
       onBoard: shell.currentIndex == 0,
       onView: (id) {
         ref.read(selectedOrderIdProvider.notifier).select(id);
-        go(0);
+        goBranch(0);
       },
       child: Column(
         children: [
@@ -60,7 +80,7 @@ class MerchantShell extends ConsumerWidget {
             children: [
               SideNav(
                 destinations: destinations,
-                selectedIndex: shell.currentIndex,
+                selectedIndex: selected,
                 onSelected: go,
                 collapsed: width < 1100,
               ),
@@ -73,7 +93,7 @@ class MerchantShell extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(bottom: false, child: body),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
+        selectedIndex: selected,
         onDestinationSelected: go,
         destinations: [
           for (final d in destinations)

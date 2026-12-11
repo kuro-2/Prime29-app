@@ -35,6 +35,8 @@ final currentUserProvider = Provider<User?>((ref) {
 /// Every restaurant/location this account works at.
 final workplacesProvider = FutureProvider<List<WorkPlace>>((ref) async {
   if (ref.watch(currentUserProvider) == null) return const [];
+  // Join any team invites sent to this (verified) email first.
+  await ref.watch(opsRepositoryProvider).acceptInvites();
   final res = await ref.watch(merchantRepositoryProvider).memberships();
   return res.orThrow;
 });

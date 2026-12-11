@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
 import 'package:merchant/features/auth/presentation/pin_pad.dart';
@@ -9,12 +10,15 @@ import 'package:merchant/features/loyalty/presentation/loyalty_page.dart';
 import 'package:merchant/features/onboarding/presentation/go_live_card.dart';
 import 'package:merchant/features/orders/application/board_providers.dart';
 import 'package:merchant/features/promotions/presentation/promotions_page.dart';
+import 'package:merchant/features/reports/presentation/payouts_page.dart';
 import 'package:merchant/features/settings/presentation/settings_pages.dart';
 import 'package:merchant/features/settings/presentation/zones_page.dart';
+import 'package:merchant/features/support/presentation/reviews_page.dart';
+import 'package:merchant/features/support/presentation/support_page.dart';
+import 'package:merchant/features/team/presentation/team_page.dart';
 import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_data/prime29_data.dart';
 import 'package:prime29_ui/prime29_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Device + account settings and the go-live checklist.
 class MoreScreen extends ConsumerWidget {
@@ -27,7 +31,6 @@ class MoreScreen extends ConsumerWidget {
     final role = ref.watch(effectiveRoleProvider);
     final prefs = ref.watch(boardPrefsProvider);
     final notifier = ref.read(boardPrefsProvider.notifier);
-    final messenger = ScaffoldMessenger.of(context);
 
     Widget card(List<Widget> children) => Padding(
       padding: EdgeInsets.only(bottom: s.s4),
@@ -122,6 +125,55 @@ class MoreScreen extends ConsumerWidget {
                       ),
                   ]),
                 ],
+                if (canManage(role) && place != null) ...[
+                  const SectionHeader(title: 'Guests & team'),
+                  card([
+                    for (final (icon, title, subtitle, page)
+                        in <(IconData, String, String, Widget)>[
+                          (
+                            Prime29Icons.reviews,
+                            'Reviews',
+                            'Ratings and comments from guests',
+                            const ReviewsPage(),
+                          ),
+                          (
+                            Prime29Icons.support,
+                            'Support requests',
+                            'Missing or wrong items: refund, points, reply',
+                            const SupportPage(),
+                          ),
+                          (
+                            Prime29Icons.customers,
+                            'Team & PINs',
+                            'Invite staff, roles, locations, PINs',
+                            const TeamPage(),
+                          ),
+                          (
+                            Prime29Icons.note,
+                            'Activity log',
+                            'Refunds, price changes, points, team changes',
+                            const ActivityLogPage(),
+                          ),
+                        ])
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(icon),
+                        title: Text(title),
+                        subtitle: Text(subtitle),
+                        trailing: const Icon(Prime29Icons.chevronRight),
+                        onTap: () =>
+                            unawaited(SettingsPage.push(context, title, page)),
+                      ),
+                  ]),
+                ],
+                if (ref.watch(adminRepositoryProvider).isPlatformAdmin)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: s.s4),
+                    child: SecondaryButton(
+                      label: 'Prime29 admin',
+                      onPressed: () => context.go('/admin'),
+                    ),
+                  ),
                 const SectionHeader(title: 'This device'),
                 card([
                   ToggleRow(
@@ -177,28 +229,17 @@ class MoreScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Prime29Icons.coins),
                       title: const Text('Payouts'),
-                      subtitle: const Text('Open your Stripe Express account.'),
-                      onTap: () async {
-                        final res = await ref
-                            .read(merchantRepositoryProvider)
-                            .payoutsLink(place.restaurantId, dashboard: true);
-                        final url = res.valueOrNull;
-                        if (url == null) {
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                res.failureOrNull?.message ??
-                                    "We couldn't open payouts.",
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-                        await launchUrl(
-                          Uri.parse(url),
-                          mode: LaunchMode.externalApplication,
-                        );
-                      },
+                      subtitle: const Text(
+                        'Payout history and your Stripe account.',
+                      ),
+                      trailing: const Icon(Prime29Icons.chevronRight),
+                      onTap: () => unawaited(
+                        SettingsPage.push(
+                          context,
+                          'Payouts',
+                          const PayoutsPage(),
+                        ),
+                      ),
                     ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,

@@ -137,3 +137,15 @@ Choices made where the docs were ambiguous or the machine differed from the docs
 - **Velocity flag:** 4+ reward reservations in 24 h pauses the account (`flagged_at`); quotes say "Rewards are paused…" and a manager clears it from Members.
 - **Daily earn cap and bonus events** are applied in `quote_order` (`loyaltyEarn`), never on the client. The merchant screen mirrors only the base formula for its preview.
 - **Onboarding** offers a template (Classic / Generous / Simple / Not now). Revisiting the step never resets an existing program; "Reset from a template" in More → Loyalty asks first and keeps rewards and balances.
+
+## P9 — Customers, reviews, support, reports, staff, admin
+
+- **"Sales" in reports = food & drink after discounts** (`subtotal - discount`) on paid, non-cancelled orders. Tax, tips and fees are shown separately; cancelled orders count toward the cancellation rate only. Times use the location's timezone (or the first location's for "all locations").
+- **Every report number comes from SQL** (`report_dashboard`, `report_orders`); the app only formats it. Deltas compare with the previous period of equal length.
+- **"Issue credit" (PRD §5.8) is done as points or a refund.** There's no store-credit wallet in v1: a wallet is another money ledger to reconcile with Stripe and Toast. Revisit if operators ask.
+- **Support refunds go through `merchant_order_action` (Stripe) first; then `resolve_ticket` records what was refunded since the ticket opened by reading the `refunds` table**, so the app can't overstate it. Merchants can't update tickets directly any more (RPC only).
+- **Public review replies are v1.1** (PRD). The feed, filters and summary ship now; the `review_replies` flag is off.
+- **Staff invites** are joined automatically on sign-in, but only for a *verified* email (`auth.users.email_confirmed_at`), so nobody can claim an invite by signing up with someone else's address. Managers can invite and set PINs for staff; only owners invite managers/owners or change roles. Owners can't demote themselves.
+- **Price changes are audited by trigger** (items, modifiers, location overrides), including Toast syncs (actor shows as "System").
+- **Platform admin** = `app_metadata.platform_admin = true` (only settable with the service key). `/admin` is a route in the merchant web app; every admin RPC re-checks the claim, and `merchant_order_action` lets admins refund any order.
+- **Feature flags** live in `feature_flags` (readable by everyone, writable by admins). `min_app_version` drives force-update (P10).

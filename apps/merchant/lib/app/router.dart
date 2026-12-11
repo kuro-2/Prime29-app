@@ -1,12 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merchant/app/session.dart';
+import 'package:merchant/features/admin/presentation/admin_screen.dart';
 import 'package:merchant/features/auth/presentation/sign_in_screen.dart';
+import 'package:merchant/features/customers/presentation/customers_screen.dart';
 import 'package:merchant/features/menu/presentation/menu_screen.dart';
 import 'package:merchant/features/more/presentation/more_screen.dart';
 import 'package:merchant/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:merchant/features/orders/presentation/board_screen.dart';
+import 'package:merchant/features/reports/presentation/reports_screen.dart';
 import 'package:merchant/features/shell/presentation/merchant_shell.dart';
+import 'package:prime29_data/prime29_data.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router.g.dart';
@@ -18,9 +22,15 @@ String? merchantRedirect({
   required bool signedIn,
   required AsyncValue<List<Object?>> places,
   required bool hasLocation,
+  bool isAdmin = false,
 }) {
   if (!signedIn) return location == '/sign-in' ? null : '/sign-in';
+  // /admin checks the platform_admin claim itself (and SQL re-checks).
+  if (location.startsWith('/admin')) return isAdmin ? null : '/orders';
   if (!places.hasValue) return null;
+  if (isAdmin && places.value!.isEmpty && location == '/sign-in') {
+    return '/admin';
+  }
   final setup = places.value!.isEmpty || !hasLocation;
   if (setup && location != '/setup') return '/setup';
   if (location == '/sign-in' || location == '/') return '/orders';
@@ -43,6 +53,9 @@ GoRouter router(Ref ref) {
       signedIn: ref.read(currentUserProvider) != null,
       places: ref.read(workplacesProvider),
       hasLocation: ref.read(workplaceProvider)?.locationId != null,
+      isAdmin:
+          ref.read(currentUserProvider) != null &&
+          ref.read(adminRepositoryProvider).isPlatformAdmin,
     ),
   );
 }
@@ -74,6 +87,12 @@ class SetupRoute extends GoRouteData with $SetupRoute {
     TypedStatefulShellBranch<MenuBranch>(
       routes: [TypedGoRoute<MenuRoute>(path: '/menu')],
     ),
+    TypedStatefulShellBranch<CustomersBranch>(
+      routes: [TypedGoRoute<CustomersRoute>(path: '/customers')],
+    ),
+    TypedStatefulShellBranch<ReportsBranch>(
+      routes: [TypedGoRoute<ReportsRoute>(path: '/reports')],
+    ),
     TypedStatefulShellBranch<MoreBranch>(
       routes: [TypedGoRoute<MoreRoute>(path: '/more')],
     ),
@@ -95,6 +114,14 @@ class OrdersBranch extends StatefulShellBranchData {
 }
 
 class MenuBranch extends StatefulShellBranchData {
+  const new();
+}
+
+class CustomersBranch extends StatefulShellBranchData {
+  const new();
+}
+
+class ReportsBranch extends StatefulShellBranchData {
   const new();
 }
 
@@ -122,4 +149,30 @@ class MoreRoute extends GoRouteData with $MoreRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const MoreScreen();
+}
+
+class CustomersRoute extends GoRouteData with $CustomersRoute {
+  const new();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const CustomersScreen();
+}
+
+class ReportsRoute extends GoRouteData with $ReportsRoute {
+  const new();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ReportsScreen();
+}
+
+/// Prime29 platform admin (PRD §9).
+@TypedGoRoute<AdminRoute>(path: '/admin')
+class AdminRoute extends GoRouteData with $AdminRoute {
+  const new();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AdminScreen();
 }
