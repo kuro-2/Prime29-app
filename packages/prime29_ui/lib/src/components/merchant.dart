@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_ui/src/components/buttons.dart';
 import 'package:prime29_ui/src/components/feedback.dart';
-import 'package:prime29_ui/src/components/food_art.dart';
 import 'package:prime29_ui/src/components/food_image.dart';
 import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/motion/celebration.dart';
@@ -191,7 +190,7 @@ class OrderTicketCard extends StatelessWidget {
         borderRadius: context.radius.rM,
         side: BorderSide(
           color: unacknowledged
-              ? c.magenta
+              ? c.red
               : late
               ? c.chili
               : selected
@@ -228,13 +227,13 @@ class OrderTicketCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: ShapeDecoration(
-                        color: ageAlert ? c.magenta : c.blush,
+                        color: ageAlert ? c.red : c.blush,
                         shape: const StadiumBorder(),
                       ),
                       child: Text(
                         ageLabel!,
                         style: context.text.labelS.copyWith(
-                          color: ageAlert ? c.onMagenta : c.ink,
+                          color: ageAlert ? c.tomatoPressed : c.ink,
                           fontFeatures: context.text.price.fontFeatures,
                         ),
                       ),
@@ -273,17 +272,16 @@ class OrderTicketCard extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          width: 30,
+                          constraints: const BoxConstraints(minWidth: 30),
                           height: 30,
+                          padding: EdgeInsets.symmetric(horizontal: s.s1),
                           decoration: BoxDecoration(
                             color: c.blush,
                             borderRadius: context.radius.rXs,
                           ),
                           alignment: Alignment.center,
-                          child: FoodArt(foodKindFor(name), size: 24),
+                          child: Text('$qty×', style: context.text.label),
                         ),
-                        SizedBox(width: s.s2),
-                        Text('$qty×', style: context.text.label),
                         SizedBox(width: s.s1),
                         Expanded(
                           child: Text(

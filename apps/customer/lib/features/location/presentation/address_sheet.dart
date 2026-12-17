@@ -1,6 +1,5 @@
 import 'package:customer/features/discovery/application/discovery_providers.dart';
 import 'package:customer/features/location/application/fulfillment_controller.dart';
-import 'package:customer/features/location/presentation/welcome_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_data/prime29_data.dart';
@@ -162,3 +161,68 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
     );
   }
 }
+
+/// The pre-prompt before the system location dialog (PRD §4.1).
+Future<bool> showLocationPrePrompt(BuildContext context) async {
+  final result = await showPrime29Sheet<bool>(
+    context,
+    builder: (context) {
+      final s = context.space;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(s.s6, s.s6, s.s6, s.s6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Prime29Icons.location,
+              size: s.s10,
+              color: context.tokens.tomato,
+            ),
+            SizedBox(height: s.s4),
+            Text('Find PCD near you', style: context.text.titleL),
+            SizedBox(height: s.s2),
+            Text(
+              'We use your location only to show the restaurants that deliver '
+              'to '
+              'you and the nearest pickup spots. You can always type an '
+              'address instead.',
+              style: context.text.bodyM.copyWith(
+                color: context.tokens.inkMuted,
+              ),
+            ),
+            SizedBox(height: s.s6),
+            PrimaryButton(
+              label: 'Continue',
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+            SizedBox(height: s.s2),
+            Center(
+              child: QuietButton(
+                label: 'Not now',
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  return result ?? false;
+}
+
+void showLocateFailure(BuildContext context, LocateFailure failure) {
+  final message = switch (failure) {
+    LocateFailure.serviceOff =>
+      'Location is turned off. Turn it on in Settings or enter an address.',
+    LocateFailure.denied => 'No problem — enter your address instead.',
+    LocateFailure.deniedForever =>
+      'Location access is off for PCD. You can allow it in Settings, '
+          'or enter an address.',
+    LocateFailure.lookupFailed =>
+      "We couldn't find a street address here. Please enter it instead.",
+  };
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Top 55%: the brand photo when uploaded to storage, else a warm

@@ -97,6 +97,15 @@ abstract final class UsFormat {
   }
 
   /// "25–35 min"
+  /// "+12485551234" → "(248) 555-1234"; anything else is returned as is.
+  static String phone(String e164) {
+    final d = e164.replaceAll(RegExp(r'\D'), '');
+    final ten = d.length == 11 && d.startsWith('1') ? d.substring(1) : d;
+    if (ten.length != 10) return e164;
+    return '(${ten.substring(0, 3)}) ${ten.substring(3, 6)}-'
+        '${ten.substring(6)}';
+  }
+
   static String eta(int min, int max) =>
       min == max ? '$min min' : '$min–$max min';
 

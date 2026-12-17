@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 /// runtime.
 abstract final class Prime29Fonts {
   static const package = 'prime29_ui';
-  static const display = 'Baloo2';
-  static const ui = 'NunitoSans';
+
+  /// Poppins (OFL), the design's only face, at 300–700.
+  static const display = 'Poppins';
+  static const ui = 'Poppins';
   static const mono = 'GeistMono';
 }
 
@@ -32,28 +34,10 @@ class Prime29Text extends ThemeExtension<Prime29Text> {
   factory withColor(Color color) {
     const tabular = [FontFeature.tabularFigures()];
 
-    // Baloo 2: rounded display face for titles, headings and prices.
-    TextStyle display(
-      double size,
-      double height, [
-      FontWeight weight = FontWeight.w800,
-      List<FontFeature>? features,
-    ]) => TextStyle(
-      fontFamily: Prime29Fonts.display,
-      package: Prime29Fonts.package,
-      fontSize: size,
-      height: height / size,
-      fontWeight: weight,
-      color: color,
-      fontFeatures: features,
-      fontVariations: [FontVariation('wght', weight.value.toDouble())],
-    );
-
-    TextStyle ui(
+    TextStyle poppins(
       double size,
       double height,
       FontWeight weight, {
-      bool title = false,
       List<FontFeature>? features,
     }) => TextStyle(
       fontFamily: Prime29Fonts.ui,
@@ -64,24 +48,24 @@ class Prime29Text extends ThemeExtension<Prime29Text> {
       letterSpacing: 0,
       color: color,
       fontFeatures: features,
-      fontVariations: [FontVariation('wght', weight.value.toDouble())],
     );
 
     return Prime29Text(
-      // Design styles: title 26/30 800, heading 18/24 700 (Baloo 2);
-      // body 15/21 600, caption 13/17 600 (Nunito Sans).
-      displayL: display(36, 40),
-      displayM: display(30, 34),
-      displayS: display(26, 30),
-      titleL: display(21, 26, FontWeight.w700),
-      titleM: display(18, 24, FontWeight.w700),
-      titleS: ui(15, 20, FontWeight.w800, title: true),
-      bodyL: ui(17, 24, FontWeight.w600),
-      bodyM: ui(15, 21, FontWeight.w600),
-      bodyS: ui(13, 17, FontWeight.w600),
-      label: ui(14, 20, FontWeight.w800),
-      labelS: ui(12, 16, FontWeight.w700),
-      price: display(18, 22, FontWeight.w800, tabular),
+      // Design: reel name 30/700, page title 24/700 ("Order."), section
+      // title 20–22/700, card title 15–17/600, body 14/400, caption 12/400,
+      // kicker 11/600 caps, button 13/700 caps.
+      displayL: poppins(34, 38, FontWeight.w700, features: tabular),
+      displayM: poppins(30, 34, FontWeight.w700),
+      displayS: poppins(24, 30, FontWeight.w700),
+      titleL: poppins(20, 26, FontWeight.w700),
+      titleM: poppins(17, 23, FontWeight.w600),
+      titleS: poppins(15, 21, FontWeight.w600),
+      bodyL: poppins(15, 22, FontWeight.w400),
+      bodyM: poppins(14, 21, FontWeight.w400),
+      bodyS: poppins(12, 17, FontWeight.w400),
+      label: poppins(13, 18, FontWeight.w600),
+      labelS: poppins(11, 15, FontWeight.w600),
+      price: poppins(15, 21, FontWeight.w600, features: tabular),
       mono: TextStyle(
         fontFamily: Prime29Fonts.mono,
         package: Prime29Fonts.package,
@@ -94,6 +78,14 @@ class Prime29Text extends ThemeExtension<Prime29Text> {
       ),
     );
   }
+
+  /// Spaced small caps over sections ("POPULAR ITEMS"). Uppercase the
+  /// string yourself, or use the `Kicker` widget.
+  TextStyle get kicker => labelS.copyWith(letterSpacing: 3);
+
+  /// Button and pill labels ("RESERVE").
+  TextStyle get caps =>
+      label.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2);
 
   final TextStyle displayL;
   final TextStyle displayM;

@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Arriving 6:40 PM'), findsOneWidget);
     expect(find.text('in 40 min'), findsOneWidget);
     expect(find.text('Cancel order'), findsNothing);
-    expect(find.text("I'm here"), findsNothing);
+    expect(find.text("I'M HERE"), findsNothing);
   });
 
   testWidgets('curbside before ready offers "I\'m here" and cancel', (
@@ -90,7 +90,12 @@ void main() {
       detail(OrderStatus.placed, mode: FulfillmentMode.curbside),
     );
     expect(find.text("We've got your order"), findsOneWidget);
-    expect(find.text("I'm here"), findsOneWidget);
+    expect(find.text("I'M HERE"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Cancel order'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Cancel order'), findsOneWidget);
   });
 

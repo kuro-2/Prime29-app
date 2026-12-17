@@ -109,15 +109,15 @@ class _List extends ConsumerWidget {
       final replace = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog.adaptive(
-          title: const Text('Start a new bag?'),
+          title: const Text('Start a new order?'),
           content: Text(
-            'Your bag has items from another restaurant. Replace them with '
+            'Your order has items from another restaurant. Replace them with '
             'this order from ${d.place.restaurantName}?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep bag'),
+              child: const Text('Keep my order'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),

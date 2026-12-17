@@ -49,7 +49,6 @@ class _ItemSheet extends ConsumerStatefulWidget {
 class _ItemSheetState extends ConsumerState<_ItemSheet> {
   final _groupKeys = <String, GlobalKey>{};
   final _shakers = <String, ShakeController>{};
-  final GlobalKey<State<StatefulWidget>> _addKey = GlobalKey();
   late final _notes = TextEditingController(text: widget.editing?.notes);
 
   ItemSheetControllerProvider get _provider =>
@@ -100,21 +99,12 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
       if (mounted) Navigator.of(context).pop();
       return;
     }
-    final from = _addKey.currentContext == null
-        ? null
-        : centerOf(_addKey.currentContext!);
     final navigator = Navigator.of(context);
     final added = await addLineToCart(
       context,
       ref,
       widget.data,
       controller.toLine(cart.newLineId()),
-      from: from,
-      thumbnail: FoodImage(
-        url: mediaUrl(widget.item.imagePath, width: 160),
-        fallbackLabel: widget.item.name,
-        aspectRatio: 1,
-      ),
     );
     if (added && mounted) navigator.pop();
   }
@@ -170,7 +160,18 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(item.name, style: context.text.titleL),
+                    Text.rich(
+                      TextSpan(
+                        text: item.name,
+                        children: [
+                          TextSpan(
+                            text: '.',
+                            style: TextStyle(color: c.red),
+                          ),
+                        ],
+                      ),
+                      style: context.text.displayS,
+                    ),
                     SizedBox(height: s.s1),
                     Text(
                       [
@@ -231,7 +232,7 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     leading: const Icon(Prime29Icons.note),
-                    title: const Text('Add a note'),
+                    title: const Text('Special requests'),
                     initiallyExpanded: state.notes.isNotEmpty,
                     children: [
                       Prime29TextField(
@@ -257,14 +258,13 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
             onChanged: controller.setQuantity,
           ),
           child: PrimaryButton(
-            key: _addKey,
             label:
                 blockedLabel ??
-                (widget.editing == null ? 'Add to bag' : 'Update bag'),
+                (widget.editing == null ? 'Add to Order' : 'Update Order'),
             trailing: blockedLabel == null ? total : null,
             semanticLabel:
                 blockedLabel ??
-                '${widget.editing == null ? 'Add to bag' : 'Update bag'}, '
+                '${widget.editing == null ? 'Add to Order' : 'Update Order'}, '
                     '${Money(state.totalEstimateCents).semanticLabel}',
             onPressed: blockedLabel == null ? () => unawaited(_submit()) : null,
           ),

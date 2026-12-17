@@ -31,14 +31,15 @@ void main() {
       );
       expect(ctx.tokens.tomato, Prime29Colors.light.tomato);
       expect(ctx.space.s4, 16);
-      expect(ctx.radius.m, 18);
+      expect(ctx.space.screenPhone, 20);
+      expect(ctx.radius.m, 16);
       expect(ctx.motion.base.duration, const Duration(milliseconds: 240));
       expect(ctx.text.price.fontFeatures, isNotEmpty);
     });
 
     test('dark theme uses dark paper', () {
       final dark = Prime29Theme.dark();
-      expect(dark.scaffoldBackgroundColor, const Color(0xFF160A13));
+      expect(dark.scaffoldBackgroundColor, const Color(0xFF171717));
     });
   });
 
@@ -54,7 +55,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Add to cart'));
+      await tester.tap(find.text('ADD TO CART'));
       expect(taps, 1);
       expect(find.text(r'$18.49'), findsOneWidget);
     });
@@ -70,7 +71,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Place order'), findsNothing);
+      expect(find.text('PLACE ORDER'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       await tester.tap(find.byType(PrimaryButton));
       expect(taps, 0);

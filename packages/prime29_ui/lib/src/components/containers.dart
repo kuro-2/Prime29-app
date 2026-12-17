@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_ui/src/components/buttons.dart';
 import 'package:prime29_ui/src/components/feedback.dart';
+import 'package:prime29_ui/src/components/pcd.dart';
 import 'package:prime29_ui/src/motion/press_scale.dart';
 import 'package:prime29_ui/src/motion/rolling_number.dart';
 import 'package:prime29_ui/src/theme/prime29_theme.dart';
 
-/// Screen scaffold on `paper` with responsive horizontal padding.
+/// Screen scaffold on `paper` with responsive horizontal padding. The title
+/// is the PCD title ("Checkout.") after a round back button.
 class AppScaffold extends StatelessWidget {
   const new({
     required this.body,
@@ -36,9 +38,28 @@ class AppScaffold extends StatelessWidget {
       appBar: title == null && actions == null
           ? null
           : AppBar(
-              title: title == null ? null : Text(title!),
-              actions: actions,
-              leading: leading,
+              centerTitle: false,
+              toolbarHeight: 64,
+              leadingWidth: 64,
+              title: title == null ? null : PcdTitle(title!, large: false),
+              actions: [
+                ...?actions,
+                SizedBox(width: context.space.s2),
+              ],
+              leading:
+                  leading ??
+                  (Navigator.of(context).canPop()
+                      ? Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: context.space.s4,
+                          ),
+                          child: Center(
+                            child: PcdBackButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ),
+                        )
+                      : null),
             ),
       body: SafeArea(
         bottom: bottomBar == null,
@@ -80,7 +101,7 @@ class StickyBottomBar extends StatelessWidget {
     final s = context.space;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.paper,
         border: Border(top: BorderSide(color: c.line)),
       ),
       child: SafeArea(
@@ -102,7 +123,8 @@ class StickyBottomBar extends StatelessWidget {
   }
 }
 
-/// Section title with optional trailing action ("See all", "Edit").
+/// Section kicker ("YOUR ORDER") with optional trailing action ("See all",
+/// "Edit").
 class SectionHeader extends StatelessWidget {
   const new({
     required this.title,
@@ -128,7 +150,10 @@ class SectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: context.text.titleL),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Kicker(title),
+                ),
                 if (subtitle != null)
                   Text(
                     subtitle!,

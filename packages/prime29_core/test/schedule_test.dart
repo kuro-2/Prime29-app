@@ -50,6 +50,9 @@ void main() {
       'Opens Wed 11:00 AM',
     );
     expect(UsFormat.eta(25, 35), '25–35 min');
+    expect(UsFormat.phone('+12485551234'), '(248) 555-1234');
+    expect(UsFormat.phone('2485551234'), '(248) 555-1234');
+    expect(UsFormat.phone('+44 20 7946 0958'), '+44 20 7946 0958');
     expect(UsFormat.miles(1.24), '1.2 mi');
     expect(UsFormat.priceLevel(2), r'$$');
     expect(UsFormat.calories(720, 1050), '720–1,050 cal');

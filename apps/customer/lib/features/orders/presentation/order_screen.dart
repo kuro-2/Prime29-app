@@ -73,7 +73,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     return Stack(
       children: [
         AppScaffold(
-          title: 'Your order',
+          title: 'Order Status',
           leading: widget.justPlaced
               ? Prime29IconButton(
                   icon: Prime29Icons.close,
@@ -137,13 +137,14 @@ class _Tracker extends ConsumerWidget {
   final OrderDetail detail;
   final DateTime now;
 
-  static IconData _icon(String label) => switch (label) {
-    'Received' => Prime29Icons.check,
-    'Confirmed' => Prime29Icons.checkCircle,
-    'Preparing' => Prime29Icons.cooking,
-    'Ready' || 'Picked up' => Prime29Icons.bag,
-    'On its way' => Prime29Icons.delivery,
-    _ => Prime29Icons.home,
+  static String _detail(String label, bool delivery) => switch (label) {
+    'Received' => 'We’ve got your order',
+    'Confirmed' => 'The restaurant accepted it',
+    'Preparing' => 'The kitchen is on it',
+    'Ready' => delivery ? 'Waiting for your driver' : 'Ready at the counter',
+    'Picked up' => 'Your driver has it',
+    'On its way' => 'Headed your way',
+    _ => delivery ? 'At your door' : 'In your hands',
   };
 
   @override
@@ -158,21 +159,41 @@ class _Tracker extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(s.s4, s.s2, s.s4, s.s8),
       children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(view.headline, style: t.displayM),
-        ),
-        if (view.etaLabel.isNotEmpty) ...[
-          SizedBox(height: s.s2),
-          Text(
-            view.etaLabel,
-            style: t.displayL.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+        StripePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Kicker(
+                view.isActive
+                    ? (isDelivery
+                          ? 'Estimated Arrival'
+                          : 'Estimated Ready Time')
+                    : 'Order Status',
+                color: c.soft,
+              ),
+              SizedBox(height: s.s2),
+              Semantics(
+                liveRegion: true,
+                child: Text(view.headline, style: t.titleL),
+              ),
+              if (view.etaLabel.isNotEmpty)
+                Text(
+                  view.etaLabel,
+                  style: t.displayM.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              if (view.etaDetail.isNotEmpty)
+                Text(view.etaDetail, style: t.bodyM.copyWith(color: c.soft)),
+              SizedBox(height: s.s3),
+              RedProgress(
+                value: view.currentIndex < 0
+                    ? 0
+                    : (view.currentIndex + 1) / view.steps.length,
+              ),
+            ],
           ),
-        ],
-        if (view.etaDetail.isNotEmpty)
-          Text(view.etaDetail, style: t.bodyL.copyWith(color: c.inkMuted)),
+        ),
         SizedBox(height: s.s4),
         if (DriverMap.canShow(detail.order, active: view.isActive)) ...[
           DriverMap(order: detail.order, store: detail.place),
@@ -180,14 +201,22 @@ class _Tracker extends ConsumerWidget {
         ],
         _PlaceCard(detail: detail, view: view),
         SizedBox(height: s.s4),
-        OrderStatusTracker(
-          steps: [
-            for (final step in view.steps)
-              TrackerStep(label: step.label, icon: _icon(step.label)),
-          ],
-          currentIndex: view.currentIndex < 0 ? 0 : view.currentIndex,
-          failed: view.currentIndex < 0,
-        ),
+        if (view.currentIndex < 0)
+          const InfoBanner(
+            tone: Tone.error,
+            message: 'This order was cancelled. Any charge is refunded.',
+          )
+        else
+          for (final (i, step) in view.steps.indexed)
+            TimelineStep(
+              title: step.label,
+              detail: _detail(step.label, isDelivery),
+              state: i < view.currentIndex
+                  ? StepState.complete
+                  : i == view.currentIndex
+                  ? StepState.editing
+                  : StepState.indexed,
+            ),
         SizedBox(height: s.s4),
         if (view.canCheckIn)
           PrimaryButton(

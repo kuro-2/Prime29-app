@@ -1,13 +1,99 @@
-# DESIGN.md — Prime29 Design System ("Pip")
+# DESIGN.md — Prime Concepts Detroit Design System ("PCD")
 
-> **December 2026 redesign.** The app now follows the QSR "Pip" design system
-> (mostly white, generous space, soft plum shadows, one strong colour, and Pip
-> the talking takeout bag). The section below **supersedes** the colours,
-> type, shape and screen visuals of the original "Kitchen Table" spec that
-> follows it; layout rules, motion, accessibility, voice and component
-> behaviour from the original still apply. Brand name stays **Prime29**.
+> **December 2026 redesign (second).** The customer app now follows the
+> client's "Prime Concepts Detroit App" design (project folder + PDF of every
+> page): a dark, editorial, members-club look for a restaurant group —
+> full-bleed food video, light pill buttons, a red full stop after titles.
+> This section **supersedes** the earlier "Pip" QSR section and the colours,
+> type, shape and screen visuals of the original "Kitchen Table" spec below;
+> layout rules, motion, accessibility, voice and component behaviour from the
+> original still apply. The merchant app shares the same tokens.
 
-## Pip system (current)
+## PCD system (current)
+
+### Colour tokens (`Prime29Colors`, dark only)
+
+| Design value | Token | Use |
+|---|---|---|
+| #171717 | `paper` | page background |
+| #222222 | `surface` | cards, inputs |
+| #0B0B0B | `deep` | stripe panels, media wells |
+| #111111 | `bar` | bottom nav, composer |
+| #2E2E2E | `line` | hairlines, row dividers |
+| #3A3A3A | `lineStrong` | card and pill borders |
+| #F3F3F2 | `ink` (= `tomato` fill for primary pills) | text, primary pill fill |
+| #171717 | `onTomato` | text on light pills |
+| #C9C9C6 | `soft` | secondary body copy |
+| #A3A3A0 | `inkMuted` | captions, kickers |
+| #F70206 | `red` | the full stop, live dots, progress, member accents |
+
+Old token names stay as aliases, so screens that weren't rebuilt (checkout,
+receipt, merchant) still pick up the palette.
+
+### Type
+
+Poppins (bundled, OFL). Titles 24/700 with a red "." (`PcdTitle`); kickers
+11/600 caps with 3 px tracking (`Kicker`); button labels 12–14/700 caps with
+1–2 px tracking; body 13–15.
+
+### Shape and surfaces
+
+Pills (999) for every button, chip and toggle; cards radius 14–18 with a 1 px
+#3A3A3A border and no shadow; **stripe panels** (#0B0B0B with 2 px white@4%
+stripes every 9 px) for tickets, ETAs, member cards and concierge answers.
+No blur anywhere (performance); glass panels are #111111@78%.
+
+### Components (in `prime29_ui/lib/src/components/pcd.dart`)
+
+PcdPage, PcdTitle, PcdBackButton, Kicker, BrandMark (PCD / The Cut / Prima /
+Prime Edit marks), ConciergeButton, CircleAction, PcdCard, StripePanel,
+RedProgress, PointsGauge, DetailRow, PcdSwitch, PillChoices, ChoicePill,
+PillButton, StatusTag, InitialsAvatar, DashedBox, SuccessMark, MemberCode
+(real QR), MediaStrip, ReelBars, TimelineStep, PcdField, CoverImage
+(decodes at drawn width), PcdBottomBar, PcdNavBar. `AppScaffold` titles are
+`PcdTitle` after a round back button; `SectionHeader` is a kicker.
+
+### Screens (customer)
+
+- **Nav:** Home · Reserve · Order · The Edit · The Cut (red "C" tile; a
+  diamond for members; Order shows the item count).
+- **Home:** full-screen reel (Prime29 video 10 s, Sexy Steak and Aurora
+  video 6 s, Nara still) with story bars and tap zones, PCD mark,
+  Concierge, Scan & Pay and profile; "Now showing" venue + Reserve / Order;
+  the active order or The Cut strip underneath. After dinner, a one-time
+  "How was dinner?" sheet.
+- **Reserve:** Tables (when boxes, search, cuisine pills, venue rows) and
+  Events (featured, rows, The Cut. Socials); booking page with date, guests,
+  time grid, concierge suggestions, seating, occasion, requests, member
+  table card; confirmation; My Reservations; Socials RSVP; Private Events.
+- **Order:** Carry Out / Delivery / Gift Card; restaurant pills; where/when
+  card; concierge mini; Order Again; Popular Items; menu rows with + and
+  counts; "Checkout · N items" bar.
+- **The Edit:** hero, category pills, weekly specials, numbered stories,
+  newsletter, "Join the 500+" application.
+- **The Cut:** members-only door (video still under stripes) → Sign In,
+  Discover (two levels, how to be invited, this year's progress), Activate;
+  member view over the dining-room photo: Diamond card, points gauge,
+  benefits, table card, member profile progress.
+- **Wallet / Scan & Pay, Profile, Prima (concierge chat):** as the design.
+- **Checkout, Order Status, Receipt, Orders:** PCD title + kickers; the
+  tracker is a stripe ETA panel with a red progress bar and a timeline.
+
+### Performance rules
+
+One video controller at a time (the visible slide only), muted, paused when
+Home isn't the visible tab or route and when the app is backgrounded; reduce
+motion shows the still poster and stops the timer. Images decode at the
+width they're drawn (`cacheWidth`). No `BackdropFilter`, no shadows on
+scrolling lists, `RepaintBoundary` around the gauge.
+
+---
+
+# Superseded: "Pip" QSR system (Dec 2026, first redesign)
+
+Kept for history; nothing below this line in the Pip section is current.
+
+## Pip system (superseded)
 
 ### Colour tokens (`Prime29Colors`)
 

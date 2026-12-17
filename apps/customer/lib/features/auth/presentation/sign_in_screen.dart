@@ -112,7 +112,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         if (!config.isProd)
           Center(
             child: QuietButton(
-              label: 'Demo account (dev only)',
+              label: 'Email & password (dev only)',
               onPressed: () => setState(() {
                 _step = _Step.demo;
                 _email.text = 'customer@prime29.test';
@@ -236,35 +236,45 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       ],
     };
 
+    void back() {
+      if (_step == _Step.choose) {
+        Navigator.of(context).pop(false);
+      } else {
+        setState(() {
+          _error = null;
+          _step = _Step.choose;
+        });
+      }
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        leading: Prime29IconButton(
-          icon: _step == _Step.choose ? Prime29Icons.close : Prime29Icons.back,
-          semanticLabel: _step == _Step.choose ? 'Close' : 'Back',
-          onPressed: () {
-            if (_step == _Step.choose) {
-              Navigator.of(context).pop(false);
-            } else {
-              setState(() {
-                _error = null;
-                _step = _Step.choose;
-              });
-            }
-          },
-        ),
-      ),
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.all(s.screenPhone),
+          padding: EdgeInsets.fromLTRB(22, s.s3, 22, s.s8),
           children: [
-            Text('Sign in', style: context.text.displayM),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PcdBackButton(onPressed: back),
+            ),
+            SizedBox(height: s.s6),
+            const Center(
+              child: BrandMark(PcdAssets.theCut, width: 200, label: 'The Cut'),
+            ),
+            SizedBox(height: s.s4),
+            Text(
+              'Welcome back.',
+              textAlign: TextAlign.center,
+              style: context.text.titleL.copyWith(fontSize: 22),
+            ),
             SizedBox(height: s.s2),
             Text(
               widget.reason ??
-                  'Save your addresses, track orders and earn rewards.',
-              style: context.text.bodyL.copyWith(color: c.inkMuted),
+                  'Sign in to track orders, keep your reservations and earn '
+                      'points at every PCD restaurant.',
+              textAlign: TextAlign.center,
+              style: context.text.bodyM.copyWith(color: c.soft),
             ),
-            SizedBox(height: s.s8),
+            SizedBox(height: s.s6),
             ...body,
             if (_error != null && _step == _Step.choose) ...[
               SizedBox(height: s.s4),

@@ -70,10 +70,10 @@ class CartScreen extends ConsumerWidget {
           ),
         ),
         body: EmptyState(
-          illustration: const PipMascot(mood: PipMood.sorry, size: 110),
-          title: "Your bag's empty",
-          message: 'Add something tasty and it lands right here.',
-          actionLabel: 'Browse restaurants',
+          icon: Prime29Icons.bag,
+          title: 'Your order is empty',
+          message: 'Add a dish from the menu and it shows up here.',
+          actionLabel: 'See the menu',
           onAction: () => Navigator.of(context).pop(),
         ),
       );
@@ -98,13 +98,13 @@ class CartScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: Prime29IconButton(
           icon: Prime29Icons.close,
-          semanticLabel: 'Close bag',
+          semanticLabel: 'Close',
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Your bag'),
+            const PcdTitle('Your Order', large: false),
             Text(
               cart.restaurantName,
               style: context.text.bodyS.copyWith(color: c.inkMuted),
@@ -120,19 +120,23 @@ class CartScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('How do you want it?', style: context.text.titleM),
+                const Kicker('How do you want it?'),
                 SizedBox(height: s.s2),
-                Chooser<FulfillmentMode>(
+                SegmentedSwitch<FulfillmentMode>(
                   options: const [
-                    FulfillmentMode.pickup,
-                    FulfillmentMode.delivery,
+                    SegmentOption(
+                      value: FulfillmentMode.pickup,
+                      label: 'Carry Out',
+                    ),
+                    SegmentOption(
+                      value: FulfillmentMode.delivery,
+                      label: 'Delivery',
+                    ),
                   ],
-                  labelOf: (m) =>
-                      m == FulfillmentMode.pickup ? 'Pickup' : 'Delivery',
-                  selected: isDelivery
+                  value: isDelivery
                       ? FulfillmentMode.delivery
                       : FulfillmentMode.pickup,
-                  onSelected: (m) {
+                  onChanged: (m) {
                     ref.read(fulfillmentProvider.notifier).setMode(m);
                     ref.read(cartControllerProvider.notifier).setMode(m);
                   },
@@ -163,7 +167,7 @@ class CartScreen extends ConsumerWidget {
                     message:
                         "${cart.restaurantName} doesn't deliver to this "
                         'address.',
-                    actionLabel: 'Switch to pickup',
+                    actionLabel: 'Switch to carry out',
                     onAction: () {
                       ref
                           .read(fulfillmentProvider.notifier)

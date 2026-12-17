@@ -430,4 +430,101 @@ abstract final class Prime29Icons {
     fontFamily: 'Phosphor',
     fontPackage: 'prime29_ui',
   );
+
+  // PCD experience
+  static const IconData diamond = IconData(
+    0xe1ec,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData diamondFill = IconData(
+    0xe1ec,
+    fontFamily: 'PhosphorFill',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData qrCode = IconData(
+    0xe3e6,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData wallet = IconData(
+    0xe68a,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData chat = IconData(
+    0xe168,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData chats = IconData(
+    0xe17e,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData gift = IconData(
+    0xe276,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData sparkle = IconData(
+    0xe6a2,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData arrowUp = IconData(
+    0xe08e,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData play = IconData(
+    0xe3d0,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData email = IconData(
+    0xe218,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData history = IconData(
+    0xe1a0,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData users = IconData(
+    0xe4d6,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData scan = IconData(
+    0xebb6,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData calendarPlus = IconData(
+    0xe714,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData card = IconData(
+    0xe1d2,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData send = IconData(
+    0xe396,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData dine = IconData(
+    0xe262,
+    fontFamily: 'Phosphor',
+    fontPackage: 'prime29_ui',
+  );
+  static const IconData dineFill = IconData(
+    0xe262,
+    fontFamily: 'PhosphorFill',
+    fontPackage: 'prime29_ui',
+  );
 }

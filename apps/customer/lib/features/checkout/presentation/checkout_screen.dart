@@ -165,7 +165,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         title: 'Checkout',
         body: EmptyState(
           icon: Prime29Icons.bag,
-          title: 'Your bag is empty',
+          title: 'Your order is empty',
           message: 'Add something tasty, then check out.',
         ),
       );

@@ -3,7 +3,7 @@ import 'package:prime29_ui/src/motion/press_scale.dart';
 import 'package:prime29_ui/src/theme/prime29_theme.dart';
 import 'package:prime29_ui/src/tokens/motion.dart';
 
-/// Primary call to action: magenta pill, 52 h, full width
+/// Primary call to action: light pill with dark caps, 54 h, full width
 /// (DESIGN.md §7). Loading replaces the label with a spinner and keeps the
 /// width. [trailing] shows a price after a middle dot:
 /// "Add to cart · $18.49".
@@ -51,8 +51,9 @@ class PrimaryButton extends StatelessWidget {
             label: label,
             trailing: trailing,
             icon: icon,
-            style: t.label.copyWith(color: fg),
-            priceStyle: t.price.copyWith(color: fg, fontSize: t.label.fontSize),
+            style: t.caps.copyWith(color: fg, letterSpacing: 2),
+            priceStyle: t.caps.copyWith(color: fg, letterSpacing: 1),
+            upper: true,
           );
     final button = FilledButton(
       onPressed: enabled
@@ -86,7 +87,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Ghost pill: surface fill, 1 px `muted` outline, ink label.
+/// Ghost pill: transparent, 1 px border, light caps.
 class SecondaryButton extends StatelessWidget {
   const new({
     required this.label,
@@ -113,13 +114,15 @@ class SecondaryButton extends StatelessWidget {
             expand ? double.infinity : context.space.touchTarget,
             context.space.buttonHeight,
           ),
-          backgroundColor: c.surface,
-          side: BorderSide(color: onPressed == null ? c.line : c.inkMuted),
+          backgroundColor: Colors.transparent,
+          side: BorderSide(color: onPressed == null ? c.line : c.lineStrong),
         ),
         child: _Label(
           label: label,
           icon: icon,
-          style: context.text.label.copyWith(
+          upper: true,
+          style: context.text.caps.copyWith(
+            letterSpacing: 2,
             color: onPressed == null ? c.inkSubtle : c.ink,
           ),
         ),
@@ -153,7 +156,7 @@ class _QuietButtonState extends State<QuietButton> {
     final c = context.tokens;
     final color = widget.onPressed == null
         ? c.inkSubtle
-        : (widget.color ?? c.accent);
+        : (widget.color ?? c.ink);
     return Semantics(
       button: true,
       enabled: widget.onPressed != null,
@@ -213,8 +216,12 @@ class Prime29IconButton extends StatelessWidget {
       child: PressScale(
         enabled: onPressed != null,
         child: Material(
-          color: background ?? c.surfaceSunken,
-          shape: const CircleBorder(),
+          color: background ?? Colors.transparent,
+          shape: CircleBorder(
+            side: background == null
+                ? BorderSide(color: c.lineStrong)
+                : BorderSide.none,
+          ),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onPressed,
@@ -222,10 +229,8 @@ class Prime29IconButton extends StatelessWidget {
               dimension: size,
               child: Icon(
                 icon,
-                size: 24,
-                color: onPressed == null
-                    ? c.inkSubtle
-                    : (foreground ?? c.accent),
+                size: 20,
+                color: onPressed == null ? c.inkSubtle : (foreground ?? c.ink),
               ),
             ),
           ),
@@ -284,8 +289,11 @@ class _Label extends StatelessWidget {
     this.trailing,
     this.icon,
     this.priceStyle,
+    this.upper = false,
   });
 
+  /// Caps per the design ("PLACE ORDER · $52.31").
+  final bool upper;
   final String label;
   final String? trailing;
   final IconData? icon;
@@ -301,7 +309,11 @@ class _Label extends StatelessWidget {
       spacing: context.space.s2,
       children: [
         if (icon != null) Icon(icon, size: 20, color: style.color),
-        Text(label, style: style, textAlign: TextAlign.center),
+        Text(
+          upper ? label.toUpperCase() : label,
+          style: style,
+          textAlign: TextAlign.center,
+        ),
         if (trailing != null) ...[
           Text('·', style: style),
           Text(trailing!, style: priceStyle ?? style),

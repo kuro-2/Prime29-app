@@ -140,7 +140,7 @@ final class RestaurantPageProvider
   }
 }
 
-String _$restaurantPageHash() => r'4229d256cced52e0c164dd756072033a6aea0845';
+String _$restaurantPageHash() => r'7bee4fdf53964c3bb6aebc6a69ec7974aa95bb62';
 
 final class RestaurantPageFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<RestaurantPageData>, String> {

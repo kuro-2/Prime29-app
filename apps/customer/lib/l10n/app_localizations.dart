@@ -98,43 +98,37 @@ abstract class AppLocalizations {
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
-  /// **'Menu'**
+  /// **'Home'**
   String get navHome;
 
-  /// No description provided for @navBag.
+  /// No description provided for @navReserve.
   ///
   /// In en, this message translates to:
-  /// **'Bag'**
-  String get navBag;
+  /// **'Reserve'**
+  String get navReserve;
 
-  /// No description provided for @navSearch.
+  /// No description provided for @navOrder.
   ///
   /// In en, this message translates to:
-  /// **'Search'**
-  String get navSearch;
+  /// **'Order'**
+  String get navOrder;
 
-  /// No description provided for @navOrders.
+  /// No description provided for @navEdit.
   ///
   /// In en, this message translates to:
-  /// **'Orders'**
-  String get navOrders;
+  /// **'The Edit'**
+  String get navEdit;
 
-  /// No description provided for @navRewards.
+  /// No description provided for @navCut.
   ///
   /// In en, this message translates to:
-  /// **'Rewards'**
-  String get navRewards;
-
-  /// No description provided for @navAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get navAccount;
+  /// **'The Cut'**
+  String get navCut;
 
   /// No description provided for @addToCart.
   ///
   /// In en, this message translates to:
-  /// **'Add to bag'**
+  /// **'Add to Order'**
   String get addToCart;
 
   /// No description provided for @checkout.
@@ -146,13 +140,13 @@ abstract class AppLocalizations {
   /// No description provided for @placeOrder.
   ///
   /// In en, this message translates to:
-  /// **'Place order'**
+  /// **'Place Order'**
   String get placeOrder;
 
   /// No description provided for @trackOrder.
   ///
   /// In en, this message translates to:
-  /// **'Track order'**
+  /// **'Track Order'**
   String get trackOrder;
 
   /// No description provided for @deleteAccount.

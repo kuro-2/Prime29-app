@@ -2,7 +2,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:prime29_ui/src/components/feedback.dart';
 import 'package:prime29_ui/src/components/food_image.dart';
-import 'package:prime29_ui/src/components/qsr.dart';
+import 'package:prime29_ui/src/components/selection.dart';
 import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/motion/celebration.dart';
 import 'package:prime29_ui/src/motion/press_scale.dart';
@@ -458,17 +458,11 @@ class CartLineTile extends StatelessWidget {
                             SizedBox(height: s.s2),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: SizedBox(
-                                width: 132,
-                                child: BagStepper(
-                                  quantity: quantity,
-                                  suffix: '',
-                                  height: 36,
-                                  onIncrement: () =>
-                                      onQuantityChanged!(quantity + 1),
-                                  onDecrement: () =>
-                                      onQuantityChanged!(quantity - 1),
-                                ),
+                              child: QuantityStepper(
+                                value: quantity,
+                                min: 0,
+                                itemName: name,
+                                onChanged: onQuantityChanged!,
                               ),
                             ),
                           ],

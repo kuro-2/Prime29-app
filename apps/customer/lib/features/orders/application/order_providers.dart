@@ -112,3 +112,19 @@ class OrderActions {
 }
 
 final orderActionsProvider = Provider<OrderActions>(OrderActions.new);
+
+/// Short status for lists and strips ("Preparing", "On its way").
+String orderStatusLabel(OrderStatus s, FulfillmentMode mode) => switch (s) {
+  OrderStatus.placed => 'Received',
+  OrderStatus.accepted => 'Confirmed',
+  OrderStatus.preparing => 'Preparing',
+  OrderStatus.ready =>
+    mode == FulfillmentMode.delivery ? 'Ready' : 'Ready for pickup',
+  OrderStatus.outForDelivery => 'On its way',
+  OrderStatus.pickedUp => 'Picked up',
+  OrderStatus.delivered => 'Delivered',
+  OrderStatus.refunded => 'Refunded',
+  OrderStatus.paymentFailed => 'Payment failed',
+  OrderStatus.pendingPayment => 'Processing',
+  _ => 'Cancelled',
+};

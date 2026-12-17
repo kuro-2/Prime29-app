@@ -20,7 +20,7 @@ class Prime29Space extends ThemeExtension<Prime29Space> {
   double get s16 => 64;
 
   /// Horizontal screen padding on phones / tablets.
-  double get screenPhone => s4;
+  double get screenPhone => s5;
   double get screenTablet => s8;
 
   /// Gap between sections, between list cards, and inside cards.
@@ -29,7 +29,7 @@ class Prime29Space extends ThemeExtension<Prime29Space> {
   double get cardInset => s4;
 
   /// Primary bottom action height and minimum touch target.
-  double get buttonHeight => 52;
+  double get buttonHeight => 54;
   double get touchTarget => 48;
 
   /// Merchant order actions are larger for kitchen use (DESIGN.md §9).
@@ -65,12 +65,11 @@ class Prime29Radius extends ThemeExtension<Prime29Radius> {
 
   static const standard = Prime29Radius();
 
-  // Design: radius-md 12 (buttons, thumbnails), radius-lg 18 (cards,
-  // speech bubble), sheets 28, pill 999.
-  double get xs => 8;
+  // Design: chips 6, inputs & thumbnails 12, cards 16, sheets 24, pills.
+  double get xs => 6;
   double get s => 12;
-  double get m => 18;
-  double get l => 28;
+  double get m => 16;
+  double get l => 24;
   double get full => 999;
 
   BorderRadius get rXs => BorderRadius.circular(xs);
@@ -95,7 +94,7 @@ class Prime29Radius extends ThemeExtension<Prime29Radius> {
 class Prime29Elevation extends ThemeExtension<Prime29Elevation> {
   const new({required this.shadowColor});
 
-  static const light = Prime29Elevation(shadowColor: Color(0xFF3B0A2C));
+  static const light = Prime29Elevation(shadowColor: Color(0xFF000000));
   static const dark = Prime29Elevation(shadowColor: Color(0xFF000000));
 
   final Color shadowColor;
@@ -104,12 +103,12 @@ class Prime29Elevation extends ThemeExtension<Prime29Elevation> {
   List<BoxShadow> get e0 => const [];
 
   /// e1: floating bars / FAB.
-  /// Soft plum card shadow (design: 0 6px 18px plum at 8%).
+  /// Dark room: cards are flat with a border; floating cards get depth.
   List<BoxShadow> get e1 => [
     BoxShadow(
-      color: shadowColor.withValues(alpha: 0.08),
-      offset: const Offset(0, 6),
-      blurRadius: 18,
+      color: shadowColor.withValues(alpha: 0.45),
+      offset: const Offset(0, 8),
+      blurRadius: 20,
     ),
   ];
 

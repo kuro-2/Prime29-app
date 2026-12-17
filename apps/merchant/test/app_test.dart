@@ -21,6 +21,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Prime29 for restaurants'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('SIGN IN'), findsOneWidget);
   });
 }

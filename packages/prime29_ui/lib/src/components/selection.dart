@@ -13,8 +13,8 @@ class SegmentOption<T> {
   final IconData? icon;
 }
 
-/// Sunken track with a white sliding thumb (e1), 44 h. Used for
-/// Delivery | Pickup. The thumb slides over `base` (§6.2 #6).
+/// Pill track (card fill, border) with a light sliding pill: Tables |
+/// Events, Carry Out | Delivery | Gift Card. Slides over `base`.
 class SegmentedSwitch<T> extends StatelessWidget {
   const new({
     required this.options,
@@ -39,7 +39,11 @@ class SegmentedSwitch<T> extends StatelessWidget {
         minHeight: context.space.segmentedHeight * textScale.clamp(1, 1.6),
       ),
       padding: EdgeInsets.all(context.space.s1),
-      decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: r.rS),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: r.rFull,
+        border: Border.all(color: c.lineStrong),
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final segment = constraints.maxWidth / options.length;
@@ -56,9 +60,8 @@ class SegmentedSwitch<T> extends StatelessWidget {
                 width: segment,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(r.s - 2),
-                    boxShadow: context.elevation.e1,
+                    color: c.tomato,
+                    borderRadius: r.rFull,
                   ),
                 ),
               ),
@@ -72,7 +75,7 @@ class SegmentedSwitch<T> extends StatelessWidget {
                         label: o.label,
                         excludeSemantics: true,
                         child: InkWell(
-                          borderRadius: r.rS,
+                          borderRadius: r.rFull,
                           onTap: () {
                             if (o.value == value) return;
                             Prime29Haptics.selection();
@@ -91,8 +94,8 @@ class SegmentedSwitch<T> extends StatelessWidget {
                                     o.icon,
                                     size: 18,
                                     color: o.value == value
-                                        ? c.ink
-                                        : c.inkMuted,
+                                        ? c.onTomato
+                                        : c.ink,
                                   ),
                                   SizedBox(width: context.space.s1),
                                 ],
@@ -102,8 +105,8 @@ class SegmentedSwitch<T> extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                     style: context.text.label.copyWith(
                                       color: o.value == value
-                                          ? c.ink
-                                          : c.inkMuted,
+                                          ? c.onTomato
+                                          : c.ink,
                                     ),
                                   ),
                                 ),
@@ -148,13 +151,12 @@ class Prime29Chip extends StatelessWidget {
       excludeSemantics: true,
       child: PressScale(
         child: Material(
-          color: selected ? c.blush : c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: context.radius.rS,
-            side: BorderSide(color: selected ? c.accent : c.line),
+          color: selected ? c.tomato : Colors.transparent,
+          shape: StadiumBorder(
+            side: BorderSide(color: selected ? c.tomato : c.lineStrong),
           ),
           child: InkWell(
-            borderRadius: context.radius.rS,
+            customBorder: const StadiumBorder(),
             onTap: () {
               Prime29Haptics.selection();
               onSelected(!selected);
@@ -165,17 +167,27 @@ class Prime29Chip extends StatelessWidget {
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: context.space.s3,
+                  horizontal: context.space.s4 - 2,
                   vertical: context.space.s2,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 18, color: c.ink),
+                      Icon(
+                        icon,
+                        size: 18,
+                        color: selected ? c.onTomato : c.ink,
+                      ),
                       SizedBox(width: context.space.s1),
                     ],
-                    Text(label, style: context.text.labelS),
+                    Text(
+                      label,
+                      style: context.text.label.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: selected ? c.onTomato : c.ink,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -570,15 +582,14 @@ class TipSelector extends StatelessWidget {
               excludeSemantics: true,
               child: PressScale(
                 child: Material(
-                  color: i == selectedIndex ? c.blush : c.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: context.radius.rM,
+                  color: i == selectedIndex ? c.tomato : Colors.transparent,
+                  shape: StadiumBorder(
                     side: BorderSide(
-                      color: i == selectedIndex ? c.accent : c.line,
+                      color: i == selectedIndex ? c.tomato : c.lineStrong,
                     ),
                   ),
                   child: InkWell(
-                    borderRadius: context.radius.rM,
+                    customBorder: const StadiumBorder(),
                     onTap: () {
                       Prime29Haptics.selection();
                       onSelected(i);
@@ -590,13 +601,16 @@ class TipSelector extends StatelessWidget {
                           Text(
                             options[i].label,
                             style: context.text.label.copyWith(
-                              color: i == selectedIndex ? c.accent : c.ink,
+                              color: i == selectedIndex ? c.onTomato : c.ink,
                             ),
                           ),
                           Text(
                             options[i].amountLabel,
                             style: context.text.bodyS.copyWith(
-                              color: c.inkMuted,
+                              fontSize: 10,
+                              color: i == selectedIndex
+                                  ? c.onTomato.withValues(alpha: 0.75)
+                                  : c.inkMuted,
                               fontFeatures: context.text.price.fontFeatures,
                             ),
                           ),

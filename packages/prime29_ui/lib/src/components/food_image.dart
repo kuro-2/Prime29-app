@@ -1,12 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:prime29_ui/src/components/food_art.dart';
+import 'package:prime29_ui/src/icons/prime29_icons.dart';
 import 'package:prime29_ui/src/theme/prime29_theme.dart';
 import 'package:prime29_ui/src/tokens/typography.dart';
 
-/// Food photo: `BoxFit.cover`, rounded, blush placeholder with a 200 ms
-/// fade-in. With no URL (or on error) shows a food illustration picked from
-/// the name — never a broken icon (DESIGN.md §5).
+/// Food photo: `BoxFit.cover`, rounded, dark placeholder with a 200 ms
+/// fade-in. With no URL (or on error) shows a quiet plate mark on the card
+/// colour — never a broken icon (DESIGN.md §5).
 class FoodImage extends StatelessWidget {
   const new({
     required this.url,
@@ -34,13 +34,17 @@ class FoodImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tokens;
-    final placeholder = ColoredBox(
-      color: c.blush,
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.line),
+      ),
       child: LayoutBuilder(
         builder: (context, box) => Center(
-          child: FoodArt(
-            foodKindFor(fallbackLabel),
-            size: (box.biggest.shortestSide * 0.78).clamp(24, 160),
+          child: Icon(
+            Prime29Icons.food,
+            size: (box.biggest.shortestSide * 0.34).clamp(16, 48),
+            color: c.inkSubtle,
           ),
         ),
       ),

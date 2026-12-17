@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Allergy: Peanut allergy'), findsOneWidget);
     await tester.tap(find.text('30 min'));
     await tester.pump();
-    await tester.tap(find.text('Accept · 30 min'));
+    await tester.tap(find.text('ACCEPT · 30 MIN'));
     await tester.pump();
     verify(
       () => repo.act(

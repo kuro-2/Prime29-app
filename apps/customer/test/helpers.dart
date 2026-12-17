@@ -178,8 +178,8 @@ void usePhone(WidgetTester tester) {
     ..physicalSize = const Size(1170, 2532)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  // Pip idles (bob, blink) forever unless reduced motion is on, which
-  // would never let pumpAndSettle settle.
+  // Reduce motion keeps the Home reel on its poster (no video, no timer),
+  // so pumpAndSettle can settle.
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

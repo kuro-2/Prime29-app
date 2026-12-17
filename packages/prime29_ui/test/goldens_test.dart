@@ -376,79 +376,128 @@ void main() {
   );
 
   prime29GoldenTest(
-    'qsr',
-    fileName: 'qsr',
+    'pcd',
+    fileName: 'pcd',
     scenarios: {
-      'pip moods': () => const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PipMascot(),
-          PipMascot(mood: PipMood.excited),
-          PipMascot(mood: PipMood.cooking),
-          PipMascot(mood: PipMood.sorry),
-        ],
-      ),
-      'food art': () => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [for (final k in FoodKind.values) FoodArt(k, size: 48)],
-      ),
-      'offer hero': () => OfferHeroCard(
-        title: r'Smash Combo $11.99',
-        subtitle: r'Save $3.50 vs. ordering separately',
-        onTap: () {},
-      ),
-      'food card': () => SizedBox(
-        width: 170,
-        height: 300,
-        child: FoodCard(
-          name: 'Smash Burger',
-          price: r'$8.99',
-          calories: '720 cal',
-          tag: 'Popular',
-          onTap: () {},
-          onAdd: () {},
-          onFavorite: () {},
-        ),
-      ),
-      'food card in bag': () => SizedBox(
-        width: 170,
-        height: 300,
-        child: FoodCard(
-          name: 'Crispy Fries',
-          price: r'$3.49',
-          calories: '410 cal',
-          quantity: 2,
-          onTap: () {},
-          onAdd: () {},
-          onRemove: () {},
-        ),
-      ),
-      'bag bar': () => SizedBox(
+      'title': () => SizedBox(
         width: 360,
-        child: BagBar(
-          total: r'$12.48',
-          message: r'Add $2.52 to get free fries',
-          progress: 0.8,
-          onTap: () {},
+        child: PcdTitle(
+          'Order',
+          subtitle: 'Pick up, get it delivered, or send a gift card.',
+          trailing: ConciergeButton(onPressed: () {}),
         ),
       ),
-      'chooser': () => Chooser<String>(
-        options: const ['Counter', 'Curbside', 'Drive-thru'],
-        selected: 'Curbside',
-        onSelected: (_) {},
-        labelOf: (s) => s,
+      'sub-page title': () => SizedBox(
+        width: 360,
+        child: PcdTitle(
+          'Checkout',
+          subtitle: 'Delivery from Nara Sushi & Hibachi',
+          onBack: () {},
+        ),
       ),
-      'categories': () => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CategoryCircle(label: 'All', selected: true, onTap: () {}),
-          CategoryCircle(
-            label: 'Burgers',
-            art: FoodKind.burger,
-            selected: false,
-            onTap: () {},
+      'kicker': () => const Kicker('Popular items'),
+      'pills': () => SizedBox(
+        width: 360,
+        child: PillChoices<String>(
+          options: const ['All', 'Steak', 'Italian', 'Sushi', 'Bar'],
+          selected: const {'All'},
+          onSelected: (_) {},
+          labelOf: (s) => s,
+        ),
+      ),
+      'card + details': () => const SizedBox(
+        width: 360,
+        child: PcdCard(
+          child: Column(
+            children: [
+              DetailRow('Subtotal', r'$43.00'),
+              DetailRow('Tax', r'$2.32'),
+              DetailRow('Total', r'$56.94', strong: true),
+            ],
           ),
-        ],
+        ),
+      ),
+      'stripe panel': () => const SizedBox(
+        width: 360,
+        child: StripePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Kicker('Arriving'),
+              Text('7:40 PM'),
+              SizedBox(height: 8),
+              RedProgress(value: 0.72),
+            ],
+          ),
+        ),
+      ),
+      'points gauge': () =>
+          const PointsGauge(value: 0.68, child: Center(child: Text('1,700'))),
+      'switch': () => SizedBox(
+        width: 360,
+        child: PcdSwitch(
+          value: true,
+          onChanged: (_) {},
+          label: 'Table card for this visit',
+          subtitle: 'Reserved for The Cut',
+        ),
+      ),
+      'timeline': () => const SizedBox(
+        width: 360,
+        child: Column(
+          children: [
+            TimelineStep(
+              title: 'Order placed',
+              detail: '7:02 PM',
+              state: StepState.complete,
+            ),
+            TimelineStep(
+              title: 'Picked up by your driver',
+              detail: '7:24 PM',
+              state: StepState.editing,
+            ),
+            TimelineStep(
+              title: 'Delivered',
+              detail: 'Estimated 7:40 PM',
+              state: StepState.indexed,
+            ),
+          ],
+        ),
+      ),
+      'tags + avatar': () => const SizedBox(
+        width: 300,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            StatusTag('Confirmed'),
+            StatusTag('Dined', filled: false),
+            InitialsAvatar('Rachel Malvich', size: 56),
+            SuccessMark(),
+          ],
+        ),
+      ),
+      'member code': () => ColoredBox(
+        color: Prime29Colors.dark.tomato,
+        child: const Padding(
+          padding: EdgeInsets.all(12),
+          child: MemberCode(data: 'pcd:member:demo', size: 120),
+        ),
+      ),
+      'nav bar': () => SizedBox(
+        width: 390,
+        child: PcdNavBar(
+          index: 0,
+          onSelect: (_) {},
+          items: const [
+            PcdNavItem(label: 'Home', icon: Prime29Icons.home),
+            PcdNavItem(label: 'Reserve', icon: Prime29Icons.calendar),
+            PcdNavItem(label: 'Order', icon: Prime29Icons.bag, badge: 2),
+            PcdNavItem(label: 'The Edit', icon: Prime29Icons.note),
+            PcdNavItem(label: 'The Cut', cutTile: true),
+          ],
+        ),
       ),
     },
   );

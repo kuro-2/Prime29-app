@@ -1,12 +1,11 @@
 import 'package:customer/app/app.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Scrollable;
 
 import 'helpers.dart';
 
 void main() {
-  testWidgets('first launch shows the welcome screen, no sign-up wall', (
+  testWidgets('first launch opens Home on the reel, no sign-up wall', (
     tester,
   ) async {
     usePhone(tester);
@@ -15,43 +14,37 @@ void main() {
       ProviderScope(overrides: overrides, child: const CustomerApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Good food, your way.'), findsOneWidget);
-    expect(find.text('Use my location'), findsOneWidget);
-    expect(find.text('Enter an address'), findsOneWidget);
+    expect(find.text('NOW SHOWING'), findsOneWidget);
+    expect(find.textContaining('Prime29'), findsWidgets);
+    expect(find.text('RESERVE'), findsWidgets);
+    expect(find.text('ORDER'), findsWidgets);
+    expect(find.text('The Cut'), findsWidgets);
   });
 
-  testWidgets('with an address, Home lists restaurants that deliver there', (
-    tester,
-  ) async {
+  testWidgets('Order tab shows the restaurants and the menu', (tester) async {
     usePhone(tester);
     final overrides = await testOverrides(prefs: savedAddress);
     await tester.pumpWidget(
       ProviderScope(overrides: overrides, child: const CustomerApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Hey! What are we craving today?'), findsOneWidget);
-    expect(find.text("Tony's Pizza"), findsOneWidget);
-    expect(find.textContaining(r'$1.99 delivery'), findsOneWidget);
+    await tester.tap(find.text('Order').last);
+    await tester.pumpAndSettle();
+    expect(find.text("Tony's Pizza"), findsWidgets);
+    expect(find.text('Carry Out'), findsWidgets);
+    expect(find.text('Gift Card'), findsOneWidget);
   });
 
-  testWidgets('restaurant page shows Popular first and the open status', (
-    tester,
-  ) async {
+  testWidgets('The Cut is members only for guests', (tester) async {
     usePhone(tester);
-    final overrides = await testOverrides(prefs: savedAddress);
+    final overrides = await testOverrides();
     await tester.pumpWidget(
       ProviderScope(overrides: overrides, child: const CustomerApp()),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text("Tony's Pizza"),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text("Tony's Pizza"));
+    await tester.tap(find.text('The Cut').last);
     await tester.pumpAndSettle();
-    expect(find.text('Open until 11:00 PM'), findsOneWidget);
-    expect(find.text('Popular'), findsWidgets);
-    expect(find.textContaining('Delivery 25–35 min'), findsOneWidget);
+    expect(find.text('Members only'), findsOneWidget);
+    expect(find.text('Activate it'), findsOneWidget);
   });
 }

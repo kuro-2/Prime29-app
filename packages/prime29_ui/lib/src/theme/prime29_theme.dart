@@ -8,7 +8,8 @@ import 'package:prime29_ui/src/tokens/typography.dart';
 /// Builds Material 3 [ThemeData] from Prime29 tokens so default Material
 /// widgets already look on-brand (DESIGN.md §12).
 abstract final class Prime29Theme {
-  static ThemeData light() => _build(Brightness.light, Prime29Colors.light);
+  /// The design has one, dark, room: light mode renders it too.
+  static ThemeData light() => _build(Brightness.dark, Prime29Colors.light);
 
   static ThemeData dark() => _build(Brightness.dark, Prime29Colors.dark);
 
@@ -110,21 +111,21 @@ abstract final class Prime29Theme {
           disabledForegroundColor: c.inkSubtle,
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.label,
+          textStyle: text.caps,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: c.ink,
-          side: BorderSide(color: c.inkMuted),
+          side: BorderSide(color: c.lineStrong),
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.label,
+          textStyle: text.caps,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: c.accent,
+          foregroundColor: c.ink,
           minimumSize: Size.square(space.touchTarget),
           textStyle: text.label,
         ),
@@ -142,15 +143,15 @@ abstract final class Prime29Theme {
         errorStyle: text.bodyS.copyWith(color: c.chili),
         border: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.line),
+          borderSide: BorderSide(color: c.lineStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.line),
+          borderSide: BorderSide(color: c.lineStrong),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius.rS,
-          borderSide: BorderSide(color: c.accent, width: 2),
+          borderSide: BorderSide(color: c.ink, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: radius.rS,
@@ -168,16 +169,16 @@ abstract final class Prime29Theme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: radius.rM,
-          side: BorderSide(color: c.line),
+          side: BorderSide(color: c.lineStrong),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.paper,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: c.scrim,
         shape: RoundedRectangleBorder(borderRadius: radius.sheetTop),
         showDragHandle: true,
-        dragHandleColor: c.line,
+        dragHandleColor: c.lineStrong,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
@@ -194,44 +195,51 @@ abstract final class Prime29Theme {
         shape: RoundedRectangleBorder(borderRadius: radius.rM),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: c.surface,
-        selectedColor: c.blush,
-        labelStyle: text.labelS,
-        side: BorderSide(color: c.line),
+        backgroundColor: Colors.transparent,
+        selectedColor: c.tomato,
+        secondarySelectedColor: c.tomato,
+        labelStyle: text.label.copyWith(fontWeight: FontWeight.w500),
+        secondaryLabelStyle: text.label.copyWith(
+          fontWeight: FontWeight.w500,
+          color: c.onTomato,
+        ),
+        checkmarkColor: c.onTomato,
+        side: BorderSide(color: c.lineStrong),
         shape: const StadiumBorder(),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: c.tomato,
-        linearTrackColor: c.surfaceSunken,
+        color: c.accent,
+        linearTrackColor: c.lineStrong,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.bar,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: c.blush,
+        indicatorColor: Colors.transparent,
         elevation: 0,
         height: 64,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => text.labelS.copyWith(
             fontSize: 11,
-            color: s.contains(WidgetState.selected) ? c.accent : c.inkMuted,
+            color: s.contains(WidgetState.selected) ? c.ink : c.inkMuted,
             fontWeight: s.contains(WidgetState.selected)
-                ? FontWeight.w800
-                : FontWeight.w700,
+                ? FontWeight.w600
+                : FontWeight.w400,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? c.accent : c.inkMuted,
+            color: s.contains(WidgetState.selected) ? c.ink : c.inkMuted,
           ),
         ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.onTomato : c.surface,
+          (s) => s.contains(WidgetState.selected) ? c.onTomato : c.inkMuted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.basil : c.lineStrong,
+          (s) => s.contains(WidgetState.selected) ? c.tomato : c.lineStrong,
         ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
     );
   }

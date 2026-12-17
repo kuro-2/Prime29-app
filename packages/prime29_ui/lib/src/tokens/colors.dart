@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens (DESIGN.md §1, the "Pip" QSR system: mostly white, generous
-/// space, soft shadows, one strong colour). Feature code reads these through
-/// `context.tokens` and never hard-codes a colour.
+/// Colour tokens (DESIGN.md §1, the Prime Concepts Detroit system: a dark,
+/// quiet room with warm off-white type and one signal red). Feature code reads
+/// these through `context.tokens` and never hard-codes a colour.
 ///
-/// Design-system names map onto the long-standing token names so every
-/// screen picks the new look up automatically:
+/// | design            | token                                   |
+/// |-------------------|-----------------------------------------|
+/// | ground #171717    | `paper`                                |
+/// | card #222222      | `surface`                              |
+/// | deep #0B0B0B      | `surfaceSunken` / `deep`               |
+/// | rule #2E2E2E      | `line`; border #3A3A3A `lineStrong`    |
+/// | ink #F3F3F2       | `ink`; muted #A3A3A0 `inkMuted`        |
+/// | pill #F3F3F2      | `tomato` (primary fill) + `onTomato`   |
+/// | red #F70206       | `accent` (dot, kickers, progress)      |
 ///
-/// | design      | token                         |
-/// |-------------|-------------------------------|
-/// | ground      | `paper`                       |
-/// | surface     | `surface`                     |
-/// | blush       | `blush` (= `surfaceSunken`, `tomatoTint`) |
-/// | ink / muted | `ink` / `inkMuted`            |
-/// | line        | `line`                        |
-/// | magenta     | `magenta` (= `tomato`)        |
-/// | accent      | `accent` (magenta text/icons) |
-/// | plum        | `plum` + `onPlum`             |
-/// | success     | `basil` (= `success`)         |
+/// The app is dark only: `light` and `dark` are the same room.
 @immutable
 class Prime29Colors extends ThemeExtension<Prime29Colors> {
   const new({
@@ -49,65 +46,37 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
     required this.scrim,
   });
 
-  /// Light theme: the design's default.
-  static const light = Prime29Colors(
-    paper: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFFDF0F7),
-    line: Color(0xFFF1DBE8),
-    lineStrong: Color(0xFFE2C2D5),
-    ink: Color(0xFF240A1D),
-    inkMuted: Color(0xFF6D5566),
-    inkSubtle: Color(0xFF75606F),
-    tomato: Color(0xFFC2107A),
-    tomatoPressed: Color(0xFF9C0C62),
-    tomatoTint: Color(0xFFFDF0F7),
-    onTomato: Color(0xFFFFFFFF),
-    accent: Color(0xFFC2107A),
-    plum: Color(0xFF3B0A2C),
-    onPlum: Color(0xFFFFFFFF),
-    basil: Color(0xFF146C3C),
-    basilTint: Color(0xFFE4F3EA),
-    onBasil: Color(0xFFFFFFFF),
-    saffron: Color(0xFFB7791F),
-    saffronTint: Color(0xFFFDF3DC),
-    chili: Color(0xFFB42318),
-    chiliTint: Color(0xFFFDECEA),
-    sky: Color(0xFF2563A8),
-    skyTint: Color(0xFFE7EFF8),
-    onInk: Color(0xFFFFFFFF),
-    scrim: Color(0xAA1A0614),
+  static const dark = Prime29Colors(
+    paper: Color(0xFF171717),
+    surface: Color(0xFF222222),
+    surfaceSunken: Color(0xFF0B0B0B),
+    line: Color(0xFF2E2E2E),
+    lineStrong: Color(0xFF3A3A3A),
+    ink: Color(0xFFF3F3F2),
+    inkMuted: Color(0xFFA3A3A0),
+    inkSubtle: Color(0xFF8A8A87),
+    tomato: Color(0xFFF3F3F2),
+    tomatoPressed: Color(0xFFFFFFFF),
+    tomatoTint: Color(0xFF2A2A2A),
+    onTomato: Color(0xFF171717),
+    accent: Color(0xFFF70206),
+    plum: Color(0xFF0B0B0B),
+    onPlum: Color(0xFFF3F3F2),
+    basil: Color(0xFF5FCE8E),
+    basilTint: Color(0xFF1C2E23),
+    onBasil: Color(0xFF0B1A11),
+    saffron: Color(0xFFF2B636),
+    saffronTint: Color(0xFF332A17),
+    chili: Color(0xFFFF4D4A),
+    chiliTint: Color(0xFF3A1717),
+    sky: Color(0xFF7FB0E8),
+    skyTint: Color(0xFF1B2633),
+    onInk: Color(0xFF171717),
+    scrim: Color(0x9E000000),
   );
 
-  /// Dark theme from the design's dark column.
-  static const dark = Prime29Colors(
-    paper: Color(0xFF160A13),
-    surface: Color(0xFF24121F),
-    surfaceSunken: Color(0xFF33172B),
-    line: Color(0xFF432539),
-    lineStrong: Color(0xFF5A3550),
-    ink: Color(0xFFFDEEF7),
-    inkMuted: Color(0xFFC7AABD),
-    inkSubtle: Color(0xFFB396A9),
-    tomato: Color(0xFFC2107A),
-    tomatoPressed: Color(0xFFD9338F),
-    tomatoTint: Color(0xFF33172B),
-    onTomato: Color(0xFFFFFFFF),
-    accent: Color(0xFFFF7CC4),
-    plum: Color(0xFF4A1239),
-    onPlum: Color(0xFFFFFFFF),
-    basil: Color(0xFF5FCE8E),
-    basilTint: Color(0xFF1F3A2A),
-    onBasil: Color(0xFF0F2417),
-    saffron: Color(0xFFF2B636),
-    saffronTint: Color(0xFF3D3019),
-    chili: Color(0xFFF0624F),
-    chiliTint: Color(0xFF3F1D1A),
-    sky: Color(0xFF5B9BE0),
-    skyTint: Color(0xFF1C2B3D),
-    onInk: Color(0xFF160A13),
-    scrim: Color(0xAA000000),
-  );
+  /// Same as [dark]: the design has one, dark, room.
+  static const Prime29Colors light = dark;
 
   /// Page background (design: `ground`).
   final Color paper;
@@ -161,10 +130,20 @@ class Prime29Colors extends ThemeExtension<Prime29Colors> {
 
   // Design-system names.
   Color get ground => paper;
-  Color get blush => surfaceSunken;
+  Color get deep => surfaceSunken;
+  Color get blush => tomatoTint;
   Color get muted => inkMuted;
+
+  /// Secondary copy that sits a step above muted (#C9C9C6).
+  Color get soft => const Color(0xFFC9C9C6);
   Color get magenta => tomato;
   Color get onMagenta => onTomato;
+
+  /// The signal red: the full stop after titles, kickers, progress.
+  Color get red => accent;
+
+  /// Bottom bar (#111111).
+  Color get bar => const Color(0xFF111111);
   Color get success => basil;
   Color get onSuccess => onBasil;
 
