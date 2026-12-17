@@ -423,3 +423,10 @@ insert into public.order_events (order_id, from_status, to_status, actor_role, c
 insert into public.ratings (order_id, user_id, location_id, food_stars, comment)
 values ('d0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001',
         'c0000000-0000-4000-8000-000000000011', 5, 'Best knots in Hoboken.');
+
+-- ------------------------------------------------------------- The Cut (dev)
+-- Shared demo invite for test builds (the app shows the code outside prod).
+-- Real invites carry the guest's email and a single use.
+insert into public.membership_invites (code, email, tier, max_uses, expires_at)
+values ('CUT2026', null, 'diamond', 1000, '2027-12-31')
+on conflict (code) do nothing;

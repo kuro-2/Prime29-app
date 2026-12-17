@@ -7,6 +7,7 @@ import 'package:customer/features/reserve/application/reserve_draft.dart';
 import 'package:customer/features/rewards/application/rewards_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_ui/prime29_ui.dart';
 
 /// The Cut. Socials · Vol. 01: details, member registration (+1), and
@@ -35,7 +36,7 @@ class _SocialsScreenState extends ConsumerState<SocialsScreen> {
     super.dispose();
   }
 
-  void _confirm() {
+  Future<void> _confirm() async {
     if (_guest && _guestName.text.trim().isEmpty) {
       showPrime29Snackbar(context, 'Add your guest’s name for the list.');
       return;
@@ -47,7 +48,12 @@ class _SocialsScreenState extends ConsumerState<SocialsScreen> {
       );
       return;
     }
-    ref.read(experienceProvider.notifier).rsvp(guest: _guest);
+    final res = await ref.read(experienceProvider.notifier).rsvp(guest: _guest);
+    if (!mounted) return;
+    if (res case Err(:final failure)) {
+      showPrime29Snackbar(context, failure.message);
+      return;
+    }
     Prime29Haptics.success();
     setState(() => _editing = false);
   }
@@ -263,7 +269,10 @@ class _SocialsScreenState extends ConsumerState<SocialsScreen> {
                     onTap: () => setState(() => _release = !_release),
                   ),
                   SizedBox(height: s.s4),
-                  PrimaryButton(label: 'Confirm RSVP', onPressed: _confirm),
+                  PrimaryButton(
+                    label: 'Confirm RSVP',
+                    onPressed: () => unawaited(_confirm()),
+                  ),
                 ],
               ],
             ),

@@ -7,9 +7,10 @@ import 'package:customer/features/pcd/application/experience_controller.dart';
 import 'package:customer/features/rewards/application/rewards_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_ui/prime29_ui.dart';
 
-/// Code printed on demo invitations (dev and staging builds only).
+/// Shared demo invitation in the dev seed (shown in test builds only).
 const String demoInviteCode = 'CUT2026';
 
 enum _Step { code, terms, welcome }
@@ -17,9 +18,7 @@ enum _Step { code, terms, welcome }
 /// "Invited? Activate it": the invitation email + code, the membership
 /// terms, then "You Made The Cut".
 ///
-/// Invitations aren't issued by the server yet, so production builds can't
-/// verify a code and say so; dev/staging accept [demoInviteCode]. The
-/// membership itself is kept on this device (docs/DECISIONS.md).
+/// The code is checked by `redeem_membership_invite` on the server.
 class ActivateScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -39,18 +38,12 @@ class _ActivateScreenState extends ConsumerState<ActivateScreen> {
     super.dispose();
   }
 
+  bool _busy = false;
+
   void _checkCode() {
-    final prod = ref.read(appConfigProvider).isProd;
-    final code = _code.text.trim().toUpperCase();
-    if (code.isEmpty) {
+    if (_code.text.trim().isEmpty) {
       setState(
         () => _error = 'Enter the activation code from your invitation.',
-      );
-    } else if (prod || code != demoInviteCode) {
-      setState(
-        () => _error =
-            'We couldn’t verify that code. Check your invitation, or ask the '
-            'concierge and we’ll sort it out.',
       );
     } else {
       setState(() {
@@ -60,19 +53,33 @@ class _ActivateScreenState extends ConsumerState<ActivateScreen> {
     }
   }
 
-  void _activate() {
+  /// The server checks the code was sent to this guest's verified email.
+  Future<void> _activate() async {
     if (!_agree) {
       setState(
         () => _error = 'Please agree to the Membership Terms to activate.',
       );
       return;
     }
-    ref.read(experienceProvider.notifier).activateMembership();
-    Prime29Haptics.success();
-    setState(() {
-      _error = null;
-      _step = _Step.welcome;
-    });
+    setState(() => _busy = true);
+    final res = await ref
+        .read(experienceProvider.notifier)
+        .activateMembership(_code.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (res) {
+      case Err(:final failure):
+        setState(() {
+          _error = failure.message;
+          _step = _Step.code;
+        });
+      case Ok():
+        Prime29Haptics.success();
+        setState(() {
+          _error = null;
+          _step = _Step.welcome;
+        });
+    }
   }
 
   @override
@@ -168,7 +175,11 @@ class _ActivateScreenState extends ConsumerState<ActivateScreen> {
             onTap: () => setState(() => _agree = !_agree),
           ),
           SizedBox(height: s.s4),
-          PrimaryButton(label: 'Activate Membership', onPressed: _activate),
+          PrimaryButton(
+            label: 'Activate Membership',
+            loading: _busy,
+            onPressed: _busy ? null : () => unawaited(_activate()),
+          ),
         ],
         _Step.welcome => [
           Text(

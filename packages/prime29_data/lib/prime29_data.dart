@@ -9,6 +9,7 @@ export 'src/repositories/app_repository.dart';
 export 'src/repositories/auth_repository.dart';
 export 'src/repositories/checkout_repository.dart';
 export 'src/repositories/discovery_repository.dart';
+export 'src/repositories/experience_repository.dart';
 export 'src/repositories/loyalty_repository.dart';
 export 'src/repositories/merchant_repository.dart';
 export 'src/repositories/ops_repository.dart';

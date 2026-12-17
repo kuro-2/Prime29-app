@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:customer/app/providers.dart';
 import 'package:customer/app/router.dart';
 import 'package:customer/features/concierge/domain/concierge_brain.dart';
 import 'package:customer/features/pcd/application/experience_controller.dart';
@@ -8,6 +9,7 @@ import 'package:customer/features/reserve/application/reserve_draft.dart';
 import 'package:customer/features/rewards/application/rewards_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_ui/prime29_ui.dart';
 
 /// Book a table: date, guests, time, a word with the concierge, seating,
@@ -49,8 +51,17 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     super.dispose();
   }
 
-  void _confirm(ReserveDraft d, String time) {
-    final booking = ref
+  bool _busy = false;
+
+  Future<void> _confirm(ReserveDraft d, String time) async {
+    if (ref.read(currentUserProvider) == null) {
+      final ok = await const SignInRoute(
+        reason: 'Sign in to book, so your table is saved to your account.',
+      ).push<bool>(context);
+      if (ok != true || !mounted) return;
+    }
+    setState(() => _busy = true);
+    final res = await ref
         .read(experienceProvider.notifier)
         .book(
           venueId: _venue.id,
@@ -61,8 +72,15 @@ class _BookScreenState extends ConsumerState<BookScreen> {
           requests: _requests.text,
           tableCard: ref.read(isMemberProvider) && _tableCard,
         );
-    Prime29Haptics.success();
-    BookedRoute(id: booking.id).pushReplacement(context);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (res) {
+      case Err(:final failure):
+        showPrime29Snackbar(context, failure.message);
+      case Ok(value: final booking):
+        Prime29Haptics.success();
+        BookedRoute(id: booking.id).pushReplacement(context);
+    }
   }
 
   @override
@@ -106,7 +124,9 @@ class _BookScreenState extends ConsumerState<BookScreen> {
       subtitle: v.type,
       bottom: PrimaryButton(
         label: 'Confirm Reservation',
-        onPressed: time == null ? null : () => _confirm(d, time),
+        onPressed: time == null || _busy
+            ? null
+            : () => unawaited(_confirm(d, time)),
       ),
       children: [
         CoverImage(v.image, height: 170, radius: context.radius.rM),

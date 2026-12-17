@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:customer/app/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prime29_core/prime29_core.dart';
+import 'package:prime29_data/prime29_data.dart';
 
 /// A table booked from Reserve.
 class Booking {
@@ -113,9 +114,10 @@ class ChatLine {
   Map<String, dynamic> toJson() => {'me': fromMe, 't': text};
 }
 
-/// Everything in the experience that has no server yet: reservations
-/// (until OpenTable/Resy sync), event RSVPs, The Cut membership, family,
-/// member preferences, concierge history. Kept on the device only.
+/// The guest's PCD experience: reservations, The Cut. Socials RSVP,
+/// membership, family and member preferences (saved to their account and
+/// cached on the phone), plus review dismissals and concierge history
+/// (phone only).
 class Experience {
   const new({
     this.bookings = const [],
@@ -348,8 +350,22 @@ final NotifierProvider<ExperienceController, Experience> experienceProvider =
 class ExperienceController extends Notifier<Experience> {
   static const _key = 'pcd.experience.v1';
 
+  /// The members-only Socials event (pcd_content `events`).
+  static const socialsEventId = 'socials-01';
+
+  Timer? _profileSave;
+
   @override
   Experience build() {
+    ref
+      ..onDispose(() => _profileSave?.cancel())
+      // Signing in (or switching accounts) pulls the account's copy.
+      ..listen(currentUserProvider.select((u) => u?.id), (before, after) {
+        if (after != null && after != before) unawaited(refresh());
+      });
+    if (ref.read(currentUserProvider) != null) {
+      unawaited(Future.microtask(refresh));
+    }
     final raw = ref.read(prefsProvider).getString(_key);
     if (raw == null) return const Experience();
     try {
@@ -361,6 +377,10 @@ class ExperienceController extends Notifier<Experience> {
     }
   }
 
+  ExperienceRepository get _repo => ref.read(experienceRepositoryProvider);
+
+  bool get _signedIn => ref.read(currentUserProvider) != null;
+
   void _set(Experience next) {
     state = next;
     unawaited(
@@ -368,8 +388,82 @@ class ExperienceController extends Notifier<Experience> {
     );
   }
 
-  /// Books a table and returns it.
-  Booking book({
+  /// Replaces the cached copy with the account's reservations, RSVP,
+  /// membership and member profile. Review dismissals and concierge chats
+  /// stay on the phone.
+  Future<void> refresh() async {
+    if (!_signedIn) return;
+    final res = await _repo.load();
+    if (res case Ok(value: final s)) {
+      final socials = [
+        for (final r in s.rsvps)
+          if (r.eventId == socialsEventId && r.going) r,
+      ];
+      final p = s.profile;
+      final m = s.membership;
+      _set(
+        state.copyWith(
+          bookings: [
+            for (final r in s.reservations.reversed)
+              Booking(
+                id: r.id,
+                venueId: r.venueId,
+                at: r.startsAt,
+                party: r.party,
+                seating: r.seating,
+                confirmation: r.confirmation,
+                occasion: r.occasion,
+                requests: r.requests,
+                tableCard: r.tableCard,
+                cancelled: r.cancelled,
+              ),
+          ],
+          rsvpGuest: socials.isEmpty ? null : socials.first.bringingGuest,
+          clearRsvp: socials.isEmpty,
+          member: m?.active ?? false,
+          memberSince: m?.memberSince,
+          family: p == null
+              ? null
+              : [for (final f in p.family) FamilyMember.fromJson(f)],
+          nutrition: p?.nutrition,
+          diet: p?.diet,
+          invites: p?.invites,
+          details: p?.details,
+          tableCard: p?.tableCard,
+          newsletter: p?.newsletter,
+          notifyBoatHouse: p?.notifyBoatHouse,
+        ),
+      );
+    }
+  }
+
+  /// Saves member preferences to the account, a moment after the last
+  /// change so a run of taps is one write.
+  void _setProfile(Experience next) {
+    _set(next);
+    if (!_signedIn) return;
+    _profileSave?.cancel();
+    _profileSave = Timer(const Duration(milliseconds: 800), () {
+      final e = state;
+      unawaited(
+        _repo.saveProfile(
+          MemberProfileRow(
+            family: [for (final f in e.family) f.toJson()],
+            details: e.details,
+            nutrition: e.nutrition,
+            diet: e.diet,
+            invites: e.invites,
+            tableCard: e.tableCard,
+            newsletter: e.newsletter,
+            notifyBoatHouse: e.notifyBoatHouse,
+          ),
+        ),
+      );
+    });
+  }
+
+  /// Books a table on the guest's account.
+  Future<Result<Booking>> book({
     required String venueId,
     required DateTime at,
     required String party,
@@ -377,52 +471,105 @@ class ExperienceController extends Notifier<Experience> {
     String? occasion,
     String? requests,
     bool tableCard = false,
-  }) {
-    final rnd = math.Random();
-    final booking = Booking(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+  }) async {
+    if (!_signedIn) {
+      return const Err(AuthFailure('Sign in to book a table.'));
+    }
+    final res = await _repo.book(
       venueId: venueId,
-      at: at,
+      startsAt: at,
       party: party,
       seating: seating,
-      confirmation: List.generate(6, (_) => rnd.nextInt(10)).join(),
       occasion: occasion == 'None' ? null : occasion,
       requests: requests == null || requests.trim().isEmpty
           ? null
           : requests.trim(),
       tableCard: tableCard,
     );
-    _set(state.copyWith(bookings: [...state.bookings, booking]));
-    return booking;
+    switch (res) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final r):
+        final booking = Booking(
+          id: r.id,
+          venueId: r.venueId,
+          at: r.startsAt,
+          party: r.party,
+          seating: r.seating,
+          confirmation: r.confirmation,
+          occasion: r.occasion,
+          requests: r.requests,
+          tableCard: r.tableCard,
+        );
+        _set(state.copyWith(bookings: [...state.bookings, booking]));
+        return Ok(booking);
+    }
   }
 
-  void cancelBooking(String id) => _set(
-    state.copyWith(
-      bookings: [
-        for (final b in state.bookings)
-          if (b.id == id) b.cancel() else b,
-      ],
-    ),
-  );
+  Future<Result<void>> cancelBooking(String id) async {
+    if (_signedIn) {
+      final res = await _repo.cancel(id);
+      if (res is Err<void>) return res;
+    }
+    _set(
+      state.copyWith(
+        bookings: [
+          for (final b in state.bookings)
+            if (b.id == id) b.cancel() else b,
+        ],
+      ),
+    );
+    return const Ok(null);
+  }
 
-  void rsvp({required bool guest}) => _set(state.copyWith(rsvpGuest: guest));
+  /// RSVPs to The Cut. Socials (members only).
+  Future<Result<void>> rsvp({required bool guest}) async {
+    if (!_signedIn) {
+      return const Err(AuthFailure('Sign in to RSVP.'));
+    }
+    final res = await _repo.rsvp(
+      eventId: socialsEventId,
+      membersOnly: true,
+      bringingGuest: guest,
+    );
+    if (res is Ok<void>) _set(state.copyWith(rsvpGuest: guest));
+    return res;
+  }
 
-  void cancelRsvp() => _set(state.copyWith(clearRsvp: true));
+  Future<Result<void>> cancelRsvp() async {
+    if (_signedIn) {
+      final res = await _repo.cancelRsvp(socialsEventId);
+      if (res is Err<void>) return res;
+    }
+    _set(state.copyWith(clearRsvp: true));
+    return const Ok(null);
+  }
 
-  void activateMembership() =>
-      _set(state.copyWith(member: true, memberSince: DateTime.now().year));
-
-  void endMembership() => _set(state.copyWith(member: false));
+  /// Redeems an invitation code; the server checks it.
+  Future<Result<void>> activateMembership(String code) async {
+    if (!_signedIn) {
+      return const Err(AuthFailure('Sign in first.'));
+    }
+    final res = await _repo.redeemInvite(code);
+    switch (res) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final m):
+        _set(state.copyWith(member: m.active, memberSince: m.memberSince));
+        unawaited(refresh());
+        return const Ok(null);
+    }
+  }
 
   void addFamily(FamilyMember m) =>
-      _set(state.copyWith(family: [...state.family, m]));
+      _setProfile(state.copyWith(family: [...state.family, m]));
 
   void removeFamily(int index) =>
-      _set(state.copyWith(family: [...state.family]..removeAt(index)));
+      _setProfile(state.copyWith(family: [...state.family]..removeAt(index)));
 
-  void setNutrition(String v) => _set(state.copyWith(nutrition: v));
+  void setNutrition(String v) => _setProfile(state.copyWith(nutrition: v));
 
-  void toggleDiet(String v) => _set(
+  void toggleDiet(String v) => _setProfile(
     state.copyWith(
       diet: state.diet.contains(v)
           ? ({...state.diet}..remove(v))
@@ -430,7 +577,7 @@ class ExperienceController extends Notifier<Experience> {
     ),
   );
 
-  void toggleInvite(String v) => _set(
+  void toggleInvite(String v) => _setProfile(
     state.copyWith(
       invites: state.invites.contains(v)
           ? ({...state.invites}..remove(v))
@@ -445,14 +592,15 @@ class ExperienceController extends Notifier<Experience> {
     } else {
       next[id] = value.trim();
     }
-    _set(state.copyWith(details: next));
+    _setProfile(state.copyWith(details: next));
   }
 
-  void setTableCard({required bool on}) => _set(state.copyWith(tableCard: on));
+  void setTableCard({required bool on}) =>
+      _setProfile(state.copyWith(tableCard: on));
 
-  void subscribe() => _set(state.copyWith(newsletter: true));
+  void subscribe() => _setProfile(state.copyWith(newsletter: true));
 
-  void notifyBoatHouse() => _set(state.copyWith(notifyBoatHouse: true));
+  void notifyBoatHouse() => _setProfile(state.copyWith(notifyBoatHouse: true));
 
   void markReviewed(String id) =>
       _set(state.copyWith(reviewed: {...state.reviewed, id}));
@@ -462,8 +610,12 @@ class ExperienceController extends Notifier<Experience> {
     _set(state.copyWith(chats: [chat, ...state.chats].take(20).toList()));
   }
 
-  /// Signing out forgets this person's on-device data.
-  void clear() => _set(const Experience());
+  /// Signing out forgets this person's on-device copy (their account keeps
+  /// reservations, membership and profile).
+  void clear() {
+    _profileSave?.cancel();
+    _set(const Experience());
+  }
 }
 
 /// A signed-in member of The Cut.

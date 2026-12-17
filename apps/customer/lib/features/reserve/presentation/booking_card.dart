@@ -6,7 +6,19 @@ import 'package:customer/features/pcd/domain/pcd_content.dart';
 import 'package:customer/features/reserve/application/reserve_draft.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prime29_core/prime29_core.dart';
 import 'package:prime29_ui/prime29_ui.dart';
+
+/// Runs a save and tells the guest if it didn't go through.
+void _report(BuildContext context, Future<Result<void>> save) {
+  unawaited(
+    save.then((res) {
+      if (res case Err(:final failure) when context.mounted) {
+        showPrime29Snackbar(context, failure.message);
+      }
+    }),
+  );
+}
 
 /// Something the guest has coming up: a table or an event RSVP.
 class UpcomingItem {
@@ -56,8 +68,10 @@ List<UpcomingItem> upcomingItems(
         tag: 'Confirmed',
         onOpen: () => unawaited(BookedRoute(id: b.id).push<void>(context)),
         onCalendar: () => unawaited(addBookingToCalendar(b)),
-        onCancel: () =>
-            ref.read(experienceProvider.notifier).cancelBooking(b.id),
+        onCancel: () => _report(
+          context,
+          ref.read(experienceProvider.notifier).cancelBooking(b.id),
+        ),
         cancelText: 'Cancel your table at ${v.short}?',
       ),
     ));
@@ -82,7 +96,10 @@ List<UpcomingItem> upcomingItems(
             length: const Duration(hours: 4),
           ),
         ),
-        onCancel: () => ref.read(experienceProvider.notifier).cancelRsvp(),
+        onCancel: () => _report(
+          context,
+          ref.read(experienceProvider.notifier).cancelRsvp(),
+        ),
         cancelText: 'Release your spot so another member can come?',
       ),
     ));

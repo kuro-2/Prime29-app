@@ -6,6 +6,7 @@ import 'package:prime29_data/src/repositories/app_repository.dart';
 import 'package:prime29_data/src/repositories/auth_repository.dart';
 import 'package:prime29_data/src/repositories/checkout_repository.dart';
 import 'package:prime29_data/src/repositories/discovery_repository.dart';
+import 'package:prime29_data/src/repositories/experience_repository.dart';
 import 'package:prime29_data/src/repositories/loyalty_repository.dart';
 import 'package:prime29_data/src/repositories/merchant_repository.dart';
 import 'package:prime29_data/src/repositories/ops_repository.dart';
@@ -20,6 +21,10 @@ final restaurantRepositoryProvider = Provider<RestaurantRepository>(
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(supabaseClientProvider)),
+);
+
+final experienceRepositoryProvider = Provider<ExperienceRepository>(
+  (ref) => ExperienceRepository(ref.watch(supabaseClientProvider)),
 );
 
 final discoveryRepositoryProvider = Provider<DiscoveryRepository>(

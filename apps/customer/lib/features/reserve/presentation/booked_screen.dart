@@ -142,7 +142,9 @@ class BookedScreen extends ConsumerWidget {
                   ),
                   SizedBox(width: s.s2),
                   outline('Modify', () {
-                    ref.read(experienceProvider.notifier).cancelBooking(b.id);
+                    unawaited(
+                      ref.read(experienceProvider.notifier).cancelBooking(b.id),
+                    );
                     BookRoute(
                       venue: b.venueId,
                       party: b.party,
